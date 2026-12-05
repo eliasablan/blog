@@ -12,7 +12,7 @@ const t = useTranslations(lang);
 
 // Stair silhouette: width of each row in units; a dithered cap hangs off
 // its right edge.
-const stairs = [3, 3, 3, 5, 5, 7, 7, 7, 9, 9, 6, 6, 4, 4, 3, 3];
+const stairs = [2, 2, 4, 4, 5, 5, 6, 6, 6, 4, 4, 3, 3, 1, 1];
 ---
 
 <section class="hero">
@@ -29,16 +29,16 @@ const stairs = [3, 3, 3, 5, 5, 7, 7, 7, 9, 9, 6, 6, 4, 4, 3, 3];
   <div
     class="col font-mono text-[13px] leading-normal tracking-[0.02em] text-foreground uppercase"
   >
-    <div
+    <!-- <div
       class="boxhead rise grid-cols-[auto_1fr] text-xs font-bold tracking-[0.08em]"
       style="--i:0"
     >
       <span class="font-normal" aria-hidden="true">//01</span>
       <p class="box-fill m-0 leading-[1.25]">{t("home.hero.eyebrow")}</p>
-    </div>
+    </div> -->
 
     <h1
-      class="rise mt-9 mb-0 font-pixel text-[clamp(26px,3.5vw,42px)] leading-[1.12] font-bold tracking-[0.01em] text-balance"
+      class="rise mb-0 font-pixel text-[clamp(26px,3.5vw,42px)] leading-[1.12] font-bold tracking-[0.01em] text-balance"
       style="--i:1"
     >
       {t("home.hero.head")}
@@ -86,7 +86,6 @@ const stairs = [3, 3, 3, 5, 5, 7, 7, 7, 9, 9, 6, 6, 4, 4, 3, 3];
     display: flex;
     flex-direction: column;
     align-self: start;
-    margin-top: clamp(24px, 6vh, 64px);
   }
   .step {
     position: relative;
@@ -107,7 +106,9 @@ const stairs = [3, 3, 3, 5, 5, 7, 7, 7, 9, 9, 6, 6, 4, 4, 3, 3];
   }
   .col {
     grid-column: 2;
-    padding: clamp(28px, 7vh, 72px) clamp(20px, 4vw, 40px) 0;
+    /* centred against the stair, which hangs flush from the header */
+    align-self: center;
+    padding: 0 20px;
   }
   .cta .slashes {
     transition: opacity 150ms ease-out;
@@ -120,10 +121,14 @@ const stairs = [3, 3, 3, 5, 5, 7, 7, 7, 9, 9, 6, 6, 4, 4, 3, 3];
       text-decoration-style: solid;
     }
   }
-  /* Leave 264px on each side for the widest step (216px + 48px of dither). */
-  @media (width < 1168px) {
+  /* Leave 304px on each side: the widest step (216px + 48px of dither) plus
+     a 40px gap before the text, which sits 20px inside its 640px column. */
+  @media (width < 1208px) {
     .stair {
       display: none;
+    }
+    .col {
+      padding-top: clamp(48px, 8vh, 72px);
     }
   }
 
