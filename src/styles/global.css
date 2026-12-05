@@ -193,6 +193,19 @@
     mask: var(--dith-ramp) 0 0 / calc(var(--px) * 16) var(--cell) repeat-y;
   }
 
+  /* Section mark: one solid ink cell before a section heading (Home,
+     project CTA, article h2). Decorative, so it carries no alt text. */
+  .sec-mark::before,
+  .article-body h2::before {
+    content: "";
+    display: inline-block;
+    width: var(--cell);
+    height: var(--cell);
+    margin-right: 12px;
+    vertical-align: var(--px);
+    background: var(--ink);
+  }
+
   /* Solid ink bar that dissolves into a trailing .dith (Contact, main CTA).
      Give it a height in cells and no right padding. As a link or button,
      hover advances the solid ink one cell into the ramp, one pixel at a
@@ -413,7 +426,8 @@
     font-style: italic;
   }
 
-  /* Headings: § for sections (as on Home), a muted // for subsections. */
+  /* Headings: a .sec-mark cell for sections (as on Home), a muted // for
+     subsections. */
   .article-body h2 {
     margin-top: 60px;
     font-size: 32px;
@@ -421,13 +435,6 @@
     letter-spacing: -0.012em;
     line-height: 1.2;
     text-wrap: balance;
-  }
-  .article-body h2::before {
-    content: "§";
-    content: "§" / "";
-    margin-right: 12px;
-    font-weight: 400;
-    opacity: 0.85;
   }
   .article-body h3 {
     margin-top: 36px;
