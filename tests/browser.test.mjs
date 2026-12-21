@@ -102,8 +102,14 @@ test("project covers load when opening a project from either language's listing"
       assert.equal((await page.goto(path)).status(), 200);
       const project = page.locator(`main a[href^="${path}/"]`).first();
       const href = await project.getAttribute("href");
+      const destination = new URL(href, baseURL);
       await project.click();
-      await page.waitForURL(new URL(href, baseURL).href);
+      await page.waitForURL(
+        (url) =>
+          url.origin === destination.origin &&
+          url.pathname.replace(/\/$/, "") ===
+            destination.pathname.replace(/\/$/, ""),
+      );
 
       const cover = page.locator("article figure img").first();
       await cover.scrollIntoViewIfNeeded();
