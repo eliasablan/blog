@@ -8,6 +8,7 @@ export type Lang = keyof typeof languages;
 
 export const ui = {
   es: {
+    "nav.home": "ea. — Inicio",
     "nav.services": "Servicios",
     "nav.blog": "Blog",
     "nav.projects": "Proyectos",
@@ -124,8 +125,10 @@ export const ui = {
 
     "footer.rights": "Todos los derechos reservados.",
     "footer.cv": "Curriculum",
+    "footer.backToTop": "Volver arriba",
   },
   en: {
+    "nav.home": "ea. — Home",
     "nav.services": "Services",
     "nav.blog": "Blog",
     "nav.projects": "Projects",
@@ -242,6 +245,7 @@ export const ui = {
 
     "footer.rights": "All rights reserved.",
     "footer.cv": "Resume",
+    "footer.backToTop": "Back to top",
   },
 } as const satisfies Record<Lang, Record<string, string>>;
 
