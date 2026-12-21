@@ -6,7 +6,7 @@ interface Props {
   class?: string;
 }
 
-const { as: Tag = "h2", id, aside, class: className } = Astro.props;
+const { as: Tag = "h2", id, aside, class: className }: Props = Astro.props;
 ---
 
 <div class:list={["flex items-baseline justify-between gap-4", className]}>
