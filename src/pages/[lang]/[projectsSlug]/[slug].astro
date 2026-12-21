@@ -31,7 +31,6 @@ const { project } = Astro.props as { project: CollectionEntry<"portfolio"> };
 const lang = Astro.params.lang as Lang;
 const t = useTranslations(lang);
 const { Content } = await render(project);
-const key = project.data.translationKey;
 const { kind, demo, repo, tags } = project.data;
 
 const targetLang: Lang = lang === "en" ? "es" : "en";
@@ -73,26 +72,20 @@ const cta =
           class="m-0 flex flex-wrap items-baseline gap-x-4 text-sm text-tx-secondary"
         >
           <span>{kindLabelsSingular[kind][lang]}</span>
-          <time
-            datetime={String(project.data.year)}
-            transition:name={`project-${key}-year`}
-          >
+          <time datetime={String(project.data.year)}>
             {project.data.year}
           </time>
         </p>
 
         <h1
           class="display-heading mt-3 text-[clamp(2.5rem,7vw,6rem)] [overflow-wrap:anywhere]"
-          transition:name={`project-${key}-title`}
         >
           {project.data.title}
         </h1>
         <p
           class="mt-5 max-w-[52ch] text-[clamp(1.125rem,2.1vw,1.375rem)] leading-relaxed text-pretty text-tx-secondary"
         >
-          <span transition:name={`project-${key}-description`}
-            >{project.data.description}</span
-          >
+          <span>{project.data.description}</span>
         </p>
 
         {
@@ -138,7 +131,6 @@ const cta =
           widths={[480, 960, 1440]}
           sizes="(max-width: 364px) calc(100vw - 2.5rem), (max-width: 1080px) 89vw, 960px"
           class="block h-auto w-full"
-          transition:name={`project-${key}-cover`}
         />
       </figure>
 

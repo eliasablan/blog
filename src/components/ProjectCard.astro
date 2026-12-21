@@ -17,18 +17,8 @@ const { project, lang } = Astro.props;
 const t = useTranslations(lang);
 const { slug } = splitEntryId(project.id);
 const href = `${sectionPath(lang, "projects")}/${slug}`;
-const {
-  translationKey,
-  kind,
-  year,
-  title,
-  description,
-  cover,
-  coverAlt,
-  tags,
-  demo,
-  repo,
-} = project.data;
+const { kind, year, title, description, cover, coverAlt, tags, demo, repo } =
+  project.data;
 ---
 
 <article
@@ -47,10 +37,7 @@ const {
       class="m-0 flex flex-wrap items-baseline gap-x-3 text-sm text-tx-secondary"
     >
       <span>{kindLabelsSingular[kind][lang]}</span>
-      <time
-        datetime={String(year)}
-        transition:name={`project-${translationKey}-year`}>{year}</time
-      >
+      <time datetime={String(year)}>{year}</time>
     </p>
     <h3
       class="display-heading mt-1 text-[clamp(1.5rem,3vw,2.5rem)] [overflow-wrap:anywhere]"
@@ -59,16 +46,14 @@ const {
         href={href}
         class="project-link flex items-baseline justify-between gap-4 text-foreground decoration-primary"
       >
-        <span transition:name={`project-${translationKey}-title`}>{title}</span>
+        <span>{title}</span>
         <span aria-hidden="true" class="shrink-0 text-2xl text-primary">↗</span>
       </a>
     </h3>
     <p
       class="mt-2 max-w-[60ch] text-base leading-relaxed text-pretty text-tx-secondary"
     >
-      <span transition:name={`project-${translationKey}-description`}
-        >{description}</span
-      >
+      <span>{description}</span>
     </p>
     {
       (tags.length > 0 || demo || repo) && (
