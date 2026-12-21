@@ -1,0 +1,258 @@
+---
+interface Props {
+  name: string;
+}
+const { name } = Astro.props;
+const lines = Array.from({ length: 16 }, (_, i) => i);
+---
+
+<span aria-hidden="true" class="object">
+  {
+    name === "Red" && (
+      <svg
+        class="network"
+        viewBox="-250 -220 500 440"
+        fill="none"
+        stroke="currentColor"
+      >
+        <g transform="rotate(-24)" stroke-width=".75">
+          <circle r="169" />
+          {Array.from({ length: 13 }, (_, i) => (
+            <ellipse
+              rx={169 * Math.sin((i * Math.PI) / 26)}
+              ry="169"
+              opacity=".52"
+            />
+          ))}
+          {Array.from({ length: 23 }, (_, i) => {
+            const a = ((i - 11) * Math.PI) / 24;
+            return (
+              <ellipse
+                cy={165 * Math.sin(a)}
+                rx={169 * Math.cos(a)}
+                ry={36 * Math.cos(a)}
+                opacity=".42"
+              />
+            );
+          })}
+        </g>
+        {[-73, -35, -6, 32, 68].map((angle, i) => (
+          <g transform={`rotate(${angle})`}>
+            <ellipse rx={218 + i * 4} ry={60 + i * 7} opacity=".82" />
+            <circle
+              cx={(i % 2 ? 1 : -1) * (218 + i * 4)}
+              r="5"
+              fill="currentColor"
+            />
+          </g>
+        ))}{" "}
+      </svg>
+    )
+  }
+  {
+    name === "Capas" && (
+      <svg
+        class="stack"
+        viewBox="0 0 360 360"
+        stroke="currentColor"
+        fill="none"
+        stroke-linejoin="round"
+      >
+        {[2, 1, 0].map((i) => (
+          <g class="layer" transform={`translate(0 ${i * 71})`}>
+            <path d="M22 104v8l158 82 158-82v-8" fill="var(--paper)" />
+            <path d="M22 104l158-82 158 82-158 82Z" fill="var(--paper)" />
+            <g transform="matrix(1 .519 -1 .519 180 22)" stroke-width="1.3">
+              {!i ? (
+                <path
+                  d="M58 54 33 79l25 25m42-50 25 25-25 25M88 36l-18 86"
+                  stroke-width="5"
+                />
+              ) : (
+                Array.from({ length: 15 }, (_, j) => (
+                  <path
+                    d={`M${9 + j * 10} 6v146 M6 ${9 + j * 10}h146`}
+                    opacity=".54"
+                  />
+                ))
+              )}
+            </g>
+          </g>
+        ))}
+      </svg>
+    )
+  }
+  {
+    name === "Ávila" && (
+      <svg
+        class="mountain"
+        viewBox="0 0 1200 270"
+        preserveAspectRatio="none"
+        stroke="currentColor"
+        fill="none"
+      >
+        {Array.from({ length: 34 }, (_, i) => {
+          const f = i / 34;
+          const points = Array.from({ length: 241 }, (_, j) => {
+            const t = j / 240,
+              x = t + f * 0.08;
+            const ridge =
+              130 +
+              48 * Math.sin(6 * x + 0.7) +
+              25 * Math.sin(17 * x) +
+              8 * Math.cos(48 * x) +
+              4 * Math.sin(106 * x) +
+              2 * Math.sin(300 * x);
+            return [
+              j * 5,
+              ridge * (1 - f) +
+                f * (255 + 8 * Math.cos(t * 18)) +
+                18 * Math.sin(f * 5 + t * 23) * Math.sin(f * Math.PI),
+            ]
+              .map((n) => n.toFixed(1))
+              .join(",");
+          });
+          return (
+            <polyline
+              points={points.join(" ")}
+              opacity={0.88 - f * 0.8}
+              stroke-width=".85"
+            />
+          );
+        })}
+      </svg>
+    )
+  }
+  {
+    !["Capas", "Red", "Ávila"].includes(name) && (
+      <svg
+        viewBox="-110 -110 220 220"
+        fill="none"
+        stroke="currentColor"
+        stroke-linejoin="round"
+        stroke-width="1.25"
+      >
+        {name === "Turbina" && (
+          <g>
+            {lines.map((i) => (
+              <path
+                transform={`rotate(${i * 22.5})`}
+                d="M22 0 Q33 -42 82 -45 Q96 -26 93 -10 Q50 -24 22 0Z"
+              />
+            ))}
+            <circle r="19" />
+            <circle r="10" />
+          </g>
+        )}
+        {name === "Torre" && (
+          <g>
+            {lines.map((i) => (
+              <path
+                transform={`translate(0 ${i * 8 - 60}) scale(${1 - 0.22 * Math.sin((i / 15) * Math.PI)})`}
+                d="M-70 0 0 -31 70 0 0 31Z"
+                fill="var(--paper)"
+              />
+            ))}
+          </g>
+        )}
+        {name === "Ventana" && (
+          <g transform="skewY(-18)">
+            {[3, 2, 1, 0].map((i) => (
+              <g transform={`translate(${i * 10 - 15} ${i * -7 + 10})`}>
+                <rect
+                  x="-72"
+                  y="-52"
+                  width="144"
+                  height="104"
+                  rx="6"
+                  fill="var(--paper)"
+                />
+                <path d="M-72 -31H72 M-62 -41h6m5 0h6m5 0h6" />
+              </g>
+            ))}
+            <path d="M-68 -4h42v47h-42zM-14 -4h54M-14 7h38M-14 18h48M-14 29h32" />
+          </g>
+        )}
+        {name === "Módulos" && (
+          <g>
+            {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+              <g
+                transform={`translate(${((i % 2) - ((i >> 1) % 2)) * 45} ${((i % 2) + ((i >> 1) % 2) - 1) * 23 + (i < 4 ? -28 : 28)})`}
+              >
+                <path
+                  d="M0 -43 38 -23V21L0 41 -38 21V-23Z"
+                  fill="var(--paper)"
+                />
+                <path d="M-38 -23 0 -3 38 -23M0 -3V41" />
+              </g>
+            ))}
+          </g>
+        )}
+        {name === "Datos" && (
+          <g>
+            {[45, 0, -45].map((y) => (
+              <g transform={`translate(0 ${y})`}>
+                <path
+                  d="M-68 -12v32a68 23 0 0 0 136 0v-32"
+                  fill="var(--paper)"
+                />
+                <ellipse cy="-12" rx="68" ry="23" fill="var(--paper)" />
+                <circle cx="45" cy="18" r="3" fill="currentColor" />
+              </g>
+            ))}
+            <ellipse cy="-57" rx="45" ry="14" />
+          </g>
+        )}
+        {name === "Señal" && (
+          <g transform="rotate(-35)">
+            {lines.map((i) => (
+              <ellipse
+                cy={i * 8 - 60}
+                rx={15 + 60 * Math.sin((i / 15) * Math.PI) ** 2}
+                ry="26"
+              />
+            ))}
+          </g>
+        )}
+        {name === "Enlace" && (
+          <g transform="rotate(32)">
+            {lines.map((i) => (
+              <ellipse rx="87" ry="40" transform={`rotate(${i * 11.25})`} />
+            ))}
+          </g>
+        )}
+      </svg>
+    )
+  }
+</span>
+<style>
+  .object {
+    display: block;
+    color: color-mix(in srgb, currentColor 88%, #749bdd);
+  }
+  svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    svg,
+    .layer {
+      transition:
+        transform 240ms cubic-bezier(0.23, 1, 0.32, 1),
+        translate 240ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .object:hover svg:not(.stack, .mountain) {
+      transform: rotate(6deg);
+    }
+    .object:hover .layer:first-child {
+      translate: 0 12px;
+    }
+    .object:hover .layer:last-child {
+      translate: 0 -12px;
+    }
+    .object:hover .mountain {
+      translate: 0 -5px;
+    }
+  }
+</style>

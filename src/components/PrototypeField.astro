@@ -1,0 +1,216 @@
+<div class="scene" data-art={Astro.props.art}>
+  <canvas aria-hidden="true"></canvas>
+  <button aria-label="Pausar animación">Ⅱ</button>
+</div>
+<script is:inline>
+  {
+    const scene = document.currentScript.previousElementSibling;
+    const canvas = scene.querySelector("canvas");
+    const ctx = canvas.getContext("2d");
+    const pause = scene.querySelector("button");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const { sin, cos, PI } = Math;
+    const tau = 2 * PI;
+    let w,
+      h,
+      frame,
+      last = 0,
+      t = 0,
+      x = 0,
+      y = 0,
+      tx = 0,
+      ty = 0;
+    let paused = reduced.matches,
+      visible = false;
+    function tide() {
+      const rows = 42,
+        cols = Math.ceil(w / 5);
+      for (let j = 0; j < rows; j++) {
+        const v = j / (rows - 1);
+        ctx.fillStyle = j % 9 === 0 ? "#c3dfff" : "#6c9fff";
+        ctx.globalAlpha = 0.24 + v * 0.65;
+        ctx.beginPath();
+        for (let i = 0; i <= cols; i++) {
+          const u = i / cols;
+          const a = 6.9 * u + t * 0.36 + v * 2.7;
+          const ripple =
+            0.165 * sin(a) +
+            0.09 * sin(11 * u - t * 0.24 - v * 3) +
+            0.04 * cos(17 * u + v * 1.7 + t * 0.2);
+          const lift = y * 0.065 * Math.exp(-32 * (u - 0.5 - x * 0.5) ** 2);
+          const py = h * (0.5 + (v - 0.5) * 0.32 + ripple + lift);
+          const px = u * w;
+          const r = 0.62 + 0.65 * v;
+          ctx.moveTo(px + r, py);
+          ctx.arc(px, py, r, 0, tau);
+        }
+        ctx.fill();
+      }
+    }
+    function core() {
+      ctx.translate(w / 2, h / 2);
+      const size = Math.min(w, h) * 0.304;
+      const turn = t * 0.12 + x * 0.32,
+        tilt = 0.68 + 0.22 * sin(t * 0.2) + y * 0.3;
+      for (let i = 0; i < 148; i++) {
+        const a = (i / 148) * tau;
+        const radius = size * (0.95 + 0.16 * cos(3 * a + turn));
+        const z = 0.42 * sin(3 * a + turn);
+        const angle = a + turn;
+        const px = radius * cos(angle),
+          py = radius * sin(angle);
+        const depth = sin(angle) * sin(tilt) + z * cos(tilt);
+        const cy = py * cos(tilt) - size * z * sin(tilt);
+        ctx.strokeStyle = i % 12 === 0 ? "#deeeff" : "#78aaff";
+        ctx.globalAlpha = 0.5 + 0.3 * depth;
+        ctx.lineWidth = i % 12 === 0 ? 1.35 : 0.85;
+        ctx.beginPath();
+        ctx.ellipse(
+          px,
+          cy,
+          size * 0.41,
+          size * (0.055 + 0.29 * Math.abs(cos(angle + tilt))),
+          angle + 0.55 * sin(a * 3 + turn),
+          0,
+          tau,
+        );
+        ctx.stroke();
+      }
+    }
+    function rays() {
+      ctx.translate(w * (0.5 + x * 0.03), h * (0.5 + y * 0.035));
+      const scale = Math.hypot(w, h) * 0.54;
+      for (let i = 0; i < 950; i++) {
+        const a = i * 2.399963;
+        const p = (i * 0.754877666 + t * (0.016 + 0.009 * sin(i))) % 1;
+        const r = 0.18 + 0.86 * p * p;
+        const length = (0.001 + 0.055 * p ** 4) * (1 + 0.75 * sin(i * 347));
+        const dx = cos(a) * scale,
+          dy = sin(a) * scale;
+        ctx.globalAlpha = Math.min(1, p * 2) * (0.48 + 0.36 * cos(i * 13));
+        ctx.strokeStyle = i % 7 ? "#76a8ff" : "#e4f0ff";
+        ctx.lineWidth = 0.6 + (i % 5) * 0.23;
+        ctx.beginPath();
+        ctx.moveTo(dx * r, dy * r);
+        ctx.lineTo(dx * (r + length), dy * (r + length));
+        ctx.stroke();
+      }
+    }
+    function draw() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.save();
+      ({ A: tide, B: core, C: rays })[
+        scene.dataset.art || document.body.dataset.variant
+      ]();
+      ctx.restore();
+    }
+    function resize() {
+      w = scene.clientWidth;
+      h = scene.clientHeight;
+      const d = Math.min(devicePixelRatio, 2);
+      canvas.width = w * d;
+      canvas.height = h * d;
+      ctx.setTransform(d, 0, 0, d, 0, 0);
+      draw();
+    }
+    function tick(now) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      t += dt;
+      x += (tx - x) * (1 - Math.exp(-dt * 6));
+      y += (ty - y) * (1 - Math.exp(-dt * 6));
+      draw();
+      frame = requestAnimationFrame(tick);
+    }
+    function sync() {
+      cancelAnimationFrame(frame);
+      pause.textContent = paused ? "▶" : "Ⅱ";
+      pause.setAttribute(
+        "aria-label",
+        paused ? "Reproducir animación" : "Pausar animación",
+      );
+      if (visible && !paused && !document.hidden) {
+        last = performance.now();
+        frame = requestAnimationFrame(tick);
+      }
+    }
+    scene.closest("section").addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      const rect = scene.getBoundingClientRect();
+      tx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      ty = Math.max(
+        -1,
+        Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1),
+      );
+    });
+    scene.closest("section").onpointerleave = () => {
+      tx = ty = 0;
+    };
+    pause.onclick = () => {
+      paused = !paused;
+      sync();
+    };
+    reduced.onchange = () => {
+      paused = reduced.matches;
+      if (paused) {
+        x = y = t = 0;
+        draw();
+      }
+      sync();
+    };
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    }).observe(scene);
+    new ResizeObserver(resize).observe(scene);
+    window.addEventListener("studychange", () => {
+      tx = ty = x = y = 0;
+      resize();
+    });
+    document.addEventListener("visibilitychange", sync);
+    sync();
+  }
+</script>
+<style>
+  .scene {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  button {
+    position: absolute;
+    right: var(--edge);
+    bottom: 0;
+    width: 44px;
+    height: 44px;
+    color: #c5d6f1;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 15px;
+    transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  button:active {
+    transform: scale(0.97);
+  }
+  :global([data-variant="C"]) .scene:not([data-art]) canvas {
+    mask-image:
+      linear-gradient(transparent, black 16% 84%, transparent),
+      radial-gradient(ellipse 42% 32%, transparent 55%, black);
+    mask-composite: intersect;
+  }
+  .scene[data-art] button,
+  :global([data-variant="B"]) button {
+    right: 0;
+  }
+  @media (max-width: 760px) {
+    :global([data-variant="B"]) button {
+      right: var(--edge);
+    }
+  }
+</style>

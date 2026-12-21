@@ -1,0 +1,659 @@
+---
+// Tres composiciones de portada, solo en desarrollo. ?variant=A, B o C.
+import { getCollection } from "astro:content";
+import { filterByLang, splitEntryId } from "@/i18n/utils";
+import { isPublished, sortPostsByRecent } from "@/lib/content";
+import { entryPath } from "@/i18n/routes";
+import PrototypeObject from "@/components/PrototypeObject.astro";
+import PrototypeGlyph from "@/components/PrototypeGlyph.astro";
+import PrototypeField from "@/components/PrototypeField.astro";
+import autos from "@/assets/portfolio/autosfront.jpeg";
+import estates from "@/assets/portfolio/estatesfront.jpeg";
+export function getStaticPaths() {
+  return import.meta.env.DEV ? [{ params: { study: "medianoche" } }] : [];
+}
+const posts = filterByLang(await getCollection("blog"), "en")
+  .filter(isPublished)
+  .sort(sortPostsByRecent)
+  .slice(0, 3);
+const date = new Intl.DateTimeFormat("es-VE", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+const services = [
+  ["Capas", "Aplicaciones web"],
+  ["Red", "Redes y servidores"],
+  ["Terminal", "Automatización"],
+] as const;
+---
+
+<!doctype html>
+<html lang="es">
+  <head
+    ><meta charset="utf-8" /><meta
+      name="viewport"
+      content="width=device-width,initial-scale=1"
+    /><title>Elías Ablán — Medianoche</title></head
+  >
+  <body>
+    <script is:inline>
+      const initial = new URLSearchParams(location.search).get("variant");
+      document.body.dataset.variant = ["B", "C"].includes(initial)
+        ? initial
+        : "A";
+    </script>
+    <header id="inicio">
+      <a class="brand" href="#inicio" aria-label="Elías Ablán, inicio"
+        >ea<span>.</span></a
+      >
+      <nav>
+        <a href="#proyectos">Proyectos</a><a href="#blog">Blog</a><a
+          href="#contacto">Escríbeme ↗</a
+        >
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="identity">
+          <p class="role">Desarrollador full-stack</p><h1>
+            Elías <span>Ablán</span>
+          </h1>
+        </div>
+        <p class="intro">
+          Desde Caracas, construyo software para la web y escribo sobre lo que
+          aprendo en el proceso.
+        </p>
+        <div class="field"><PrototypeField /></div>
+      </section>
+      <section id="proyectos">
+        <div class="line">
+          <h2>Proyectos seleccionados</h2><a href="/es/proyectos">Ver todos ↗</a
+          >
+        </div>
+        {
+          [
+            { img: autos, name: "Autosfront", desc: "Catálogo de vehículos" },
+            {
+              img: estates,
+              name: "Estatesfront",
+              desc: "Plataforma inmobiliaria",
+            },
+          ].map(({ img, name, desc }) => (
+            <a class="project" href={"/es/proyectos/" + name.toLowerCase()}>
+              <>
+                <img src={img.src} alt="" />
+                <h3>{name}</h3>
+                <span>{desc}</span>
+                <b aria-hidden="true">↗</b>
+              </>
+            </a>
+          ))
+        }
+      </section>
+      <section class="services">
+        <h2>Servicios</h2>
+        <div>
+          {
+            services.map(([name, label]) => (
+              <a href="/es/servicios">
+                <PrototypeGlyph name={name} />
+                {label}
+              </a>
+            ))
+          }
+        </div>
+      </section>
+      <section class="about" id="sobre-mi">
+        <div class="sculpture"><PrototypeField art="B" /></div>
+        <div>
+          <h2>Sobre mí</h2>
+          <p>
+            Empecé haciendo páginas en WordPress con un amigo. Después trabajé
+            en Vortex Robotics y pasé cuatro años desarrollando en NetSuite para
+            Kavak.
+          </p>
+          <p>
+            Hoy trabajo por mi cuenta. Además de escribir código, me ocupo de
+            los servidores y las redes que mantienen mis aplicaciones en línea.
+          </p>
+          <a href="/es/sobre-mi">Ver mi trayectoria ↗</a>
+        </div>
+      </section>
+      <section id="blog">
+        <div class="line">
+          <h2>Últimos artículos</h2><a href="/en/blog">Blog en inglés ↗</a>
+        </div>
+        {
+          posts.map(({ id, data }) => (
+            <a
+              class="post"
+              hreflang="en"
+              href={entryPath("en", "blog", splitEntryId(id).slug)}
+            >
+              <time datetime={data.publishedAt.toISOString()}>
+                {date.format(data.publishedAt)}
+              </time>
+              <h3 lang="en">{data.title}</h3>
+              <b aria-hidden="true">↗</b>
+            </a>
+          ))
+        }
+      </section>
+    </main>
+    <footer id="contacto">
+      <div class="line">
+        <h2>¿Trabajamos juntos?</h2><a href="/es/#contact">Escríbeme ↗</a>
+      </div>
+      <div class="line">
+        <span>Caracas, Venezuela</span><a href="#inicio">Volver arriba ↑</a>
+      </div>
+      <div class="avila"><PrototypeObject name="Ávila" /></div>
+    </footer>
+    <aside aria-label="Cambiar propuesta">
+      <button aria-label="Anterior">←</button><output aria-live="polite"
+      ></output><button aria-label="Siguiente">→</button>
+    </aside>
+    <script is:inline>
+      {
+        const bar = document.querySelector("aside");
+        new IntersectionObserver(([entry]) => {
+          bar.style.visibility = entry.isIntersecting ? "visible" : "hidden";
+        }).observe(document.querySelector(".hero"));
+        const names = { A: "Marea", B: "Núcleo", C: "Fuga" };
+        function change(step) {
+          const key = "ABC"[
+            ("ABC".indexOf(document.body.dataset.variant) + step + 3) % 3
+          ];
+          document.body.dataset.variant = key;
+          bar.querySelector("output").textContent = key + " · " + names[key];
+          if (!step) return;
+          const url = new URL(location.href);
+          url.searchParams.set("variant", key);
+          history.replaceState(null, "", url);
+          window.dispatchEvent(new Event("studychange"));
+        }
+        bar
+          .querySelectorAll("button")
+          .forEach((btn, i) => (btn.onclick = () => change(i ? 1 : -1)));
+        window.addEventListener("keydown", (e) => {
+          if (
+            bar.style.visibility === "hidden" ||
+            e.altKey ||
+            e.ctrlKey ||
+            e.metaKey ||
+            e.target.closest("input,textarea,select,[contenteditable]")
+          )
+            return;
+          if (e.key === "ArrowLeft" || e.key === "ArrowRight")
+            change(e.key === "ArrowLeft" ? -1 : 1);
+        });
+        change(0);
+      }
+    </script>
+  </body>
+</html>
+<style>
+  @font-face {
+    font-family: Inter;
+    src: url("../../../assets/prototype-fonts/inter.woff2");
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: Display;
+    src:
+      local("PP Supply Sans Ultralight"), local("PPSupplySans-Ultralight"),
+      url("../../../assets/prototype-fonts/tomorrow.woff2");
+    font-weight: 200;
+    font-display: swap;
+  }
+  :global(astro-dev-toolbar) {
+    display: none !important;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    --paper: #0c1018;
+    --blue: #79aaff;
+    --line: #28303e;
+    --muted: #a3afc3;
+    --edge: max(5.5vw, (100vw - 1500px)/2);
+    background: var(--paper);
+    color: #e0e8f6;
+    margin: 0;
+    font:
+      15px/1.5 Inter,
+      sans-serif;
+    letter-spacing: -0.006em;
+    overflow-x: clip;
+  }
+  body:after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.055;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h170v170H0z'/%3E%3C/svg%3E");
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 160ms ease;
+  }
+  header,
+  section,
+  footer .line {
+    margin-inline: var(--edge);
+  }
+  header,
+  nav,
+  .line,
+  aside {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  header {
+    height: 88px;
+  }
+  nav {
+    gap: clamp(16px, 3vw, 52px);
+    font-size: clamp(13px, 1.1vw, 16px);
+  }
+  nav a,
+  .line a {
+    padding-block: 12px;
+  }
+  .brand {
+    font: 200 40px Display;
+    letter-spacing: -0.08em;
+  }
+  .brand span,
+  b {
+    color: var(--blue);
+  }
+  h1,
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: Display, sans-serif;
+    font-weight: 200;
+    line-height: 1;
+    letter-spacing: -0.05em;
+  }
+  .hero {
+    display: grid;
+    grid-template-columns: 2.1fr 1fr;
+    align-items: end;
+    padding-top: clamp(64px, 7vw, 125px);
+    position: relative;
+  }
+  .role {
+    font-size: 14px;
+    color: var(--muted);
+    margin: 0 0 24px 0.35vw;
+  }
+  .role:before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    background: var(--blue);
+    margin-right: 10px;
+    vertical-align: 2px;
+  }
+  h1 {
+    font-size: min(10.3vw, 174px);
+    margin-left: -0.04em;
+    line-height: 0.96;
+  }
+  .intro {
+    max-width: 29ch;
+    justify-self: end;
+    font-size: clamp(17px, 1.45vw, 24px);
+    line-height: 1.36;
+    letter-spacing: -0.02em;
+    color: #bbc7db;
+    padding-bottom: 0.38em;
+  }
+  .field {
+    grid-column: 1/-1;
+    margin: 2vw calc(-1 * var(--edge)) 0;
+    height: clamp(235px, 25vw, 460px);
+  }
+  [data-variant="B"] .hero {
+    grid-template-columns: 44% 56%;
+    padding-block: 4vw;
+  }
+  [data-variant="B"] .field {
+    grid-area: 1/2/3/3;
+    height: min(43vw, 690px);
+    margin: 0;
+  }
+  [data-variant="B"] h1 {
+    font-size: min(12vw, 200px);
+    line-height: 0.87;
+  }
+  [data-variant="B"] h1 span {
+    display: block;
+  }
+  [data-variant="B"] .intro {
+    align-self: start;
+    justify-self: start;
+    margin-top: 32px;
+  }
+  [data-variant="C"] .hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: clamp(500px, 48vw, 820px);
+    padding: 0;
+    text-align: center;
+    isolation: isolate;
+  }
+  [data-variant="C"] .field {
+    position: absolute;
+    inset: 0 calc(-1 * var(--edge));
+    margin: 0;
+    height: auto;
+    z-index: -1;
+  }
+  [data-variant="C"] .intro {
+    margin-top: 24px;
+    max-width: 38ch;
+  }
+  [data-variant="C"] h1 {
+    font-size: min(9vw, 154px);
+  }
+  #proyectos {
+    padding-top: 38px;
+  }
+  h2 {
+    font-size: clamp(28px, 3.3vw, 58px);
+    letter-spacing: -0.04em;
+  }
+  .line {
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .line a {
+    white-space: nowrap;
+    font-size: 14px;
+  }
+  .project {
+    display: grid;
+    grid-template-columns: 23% 1fr 28% auto;
+    gap: 4%;
+    align-items: center;
+    padding: 24px 0;
+    border-top: 1px solid var(--line);
+  }
+  .project img {
+    width: 100%;
+    aspect-ratio: 2;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 4px;
+  }
+  h3 {
+    font-size: clamp(24px, 3vw, 48px);
+  }
+  .project span,
+  footer span {
+    color: var(--muted);
+  }
+  b {
+    font: 200 32px Display;
+  }
+  .about,
+  #blog,
+  .services,
+  footer {
+    margin-top: clamp(84px, 9vw, 164px);
+  }
+  .services div {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: 32px;
+    border-block: 1px solid var(--line);
+  }
+  .services a {
+    display: grid;
+    justify-items: center;
+    gap: 24px;
+    padding: 48px 0;
+    font-size: clamp(16px, 1.4vw, 24px);
+  }
+  .services a + a {
+    border-left: 1px solid var(--line);
+  }
+  .services :global(svg) {
+    width: min(16vw, 208px);
+    height: auto;
+    color: #b0c5e7;
+  }
+  .about {
+    display: grid;
+    grid-template-columns: 44% 1fr;
+    align-items: center;
+    gap: 7%;
+  }
+  .sculpture {
+    height: clamp(300px, 32vw, 520px);
+  }
+  .about p {
+    max-width: 42ch;
+    margin-top: 1.15em;
+    font-size: clamp(17px, 1.52vw, 25px);
+    line-height: 1.48;
+    letter-spacing: -0.02em;
+    color: #bac6db;
+  }
+  .about a {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 12px 0;
+    color: var(--blue);
+  }
+  .post {
+    display: grid;
+    grid-template-columns: 23% 1fr auto;
+    gap: 4%;
+    align-items: center;
+    padding: clamp(24px, 2.4vw, 48px) 0;
+    border-top: 1px solid var(--line);
+  }
+  .post:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  .post time {
+    color: var(--muted);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .post h3 {
+    font:
+      400 clamp(19px, 1.85vw, 32px)/1.28 Inter,
+      sans-serif;
+    letter-spacing: -0.03em;
+    max-width: 45ch;
+    text-wrap: pretty;
+  }
+  @media (max-width: 760px) {
+    .about {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 32px;
+    }
+    .sculpture {
+      height: clamp(240px, 72vw, 330px);
+    }
+    .post {
+      grid-template-columns: 1fr auto;
+      gap: 10px 24px;
+    }
+    .post time {
+      font-size: 13px;
+    }
+    .post b {
+      grid-area: 1/2/3/3;
+      font-size: 22px;
+    }
+    .post h3 {
+      grid-area: 2/1;
+    }
+  }
+  footer .line + .line {
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+    margin-bottom: 0;
+    font-size: 14px;
+  }
+  .avila {
+    height: clamp(130px, 18vw, 460px);
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .avila :global(svg) {
+    height: clamp(162.5px, 22.5vw, 575px);
+  }
+  .avila :global(polyline) {
+    vector-effect: non-scaling-stroke;
+  }
+  aside {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #dce7fa;
+    color: #101723;
+    box-shadow: 0 3px 20px #0005;
+    border-radius: 32px;
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 2;
+  }
+  button {
+    color: inherit;
+    background: none;
+    border: 0;
+    width: 46px;
+    height: 44px;
+    font-size: 19px;
+    cursor: pointer;
+    transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  button:active {
+    transform: scale(0.97);
+  }
+  output {
+    width: 88px;
+    text-align: center;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    a:hover {
+      color: var(--blue);
+    }
+    button:hover {
+      color: #245eb7;
+    }
+  }
+  @media (max-width: 760px) {
+    header {
+      height: 72px;
+    }
+    .brand {
+      font-size: 32px;
+    }
+    .hero,
+    [data-variant="B"] .hero {
+      display: flex;
+      align-items: start;
+      flex-direction: column;
+      padding: 54px 0 0;
+    }
+    h1,
+    [data-variant="C"] h1 {
+      font-size: 15.3vw;
+    }
+    .intro,
+    [data-variant="B"] .intro {
+      margin-top: 20px;
+      max-width: 34ch;
+      font-size: 16px;
+    }
+    .field,
+    [data-variant="B"] .field {
+      width: 100vw;
+      margin: 16px calc(-1 * var(--edge)) 0;
+    }
+    [data-variant="B"] .field {
+      height: min(84vw, 440px);
+      order: -1;
+      margin-top: 0;
+    }
+    [data-variant="B"] .hero {
+      padding-top: 0;
+    }
+    [data-variant="B"] h1 {
+      font-size: 15vw;
+    }
+    [data-variant="B"] h1 span {
+      display: inline;
+    }
+    [data-variant="C"] .intro {
+      max-width: 27ch;
+    }
+    .role {
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+    .line {
+      margin-bottom: 20px;
+    }
+    .line a {
+      font-size: 12px;
+    }
+    .project {
+      grid-template-columns: 28% 1fr auto;
+      gap: 4px 16px;
+    }
+    .project img {
+      grid-row: span 2;
+      aspect-ratio: 1.4;
+    }
+    .project span {
+      grid-row: 2;
+      grid-column: 2;
+      font-size: 12px;
+    }
+    .project b {
+      grid-area: 1/3/3/4;
+      font-size: 22px;
+    }
+    .services div {
+      display: block;
+    }
+    .services a {
+      display: flex;
+      padding: 16px 0;
+    }
+    .services a + a {
+      border: 0;
+      border-top: 1px solid var(--line);
+    }
+    .services :global(svg) {
+      width: 24vw;
+    }
+  }
+</style>
