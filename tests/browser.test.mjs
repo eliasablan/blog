@@ -478,3 +478,71 @@ test("Home scene controls support independent keyboard playback and live reduced
     await page.close();
   }
 });
+
+test("Home artwork holds its frame when paused and survives a client navigation", async () => {
+  const page = await browser.newPage({
+    baseURL,
+    reducedMotion: "no-preference",
+  });
+  try {
+    await page.goto("/en/");
+    const pause = page.getByRole("button", { name: "Pause Marea" });
+    await pause.click();
+    const artwork = page.locator("main section").first().locator("svg path");
+    const shape = () =>
+      artwork.evaluateAll((paths) =>
+        paths.map((path) => path.getAttribute("d")).join(""),
+      );
+    const frame = await shape();
+    await page.waitForTimeout(150);
+    assert.equal(await shape(), frame, "paused drawing should hold still");
+    await page.getByRole("button", { name: "Resume Marea" }).click();
+    await page.waitForFunction(
+      (pausedFrame) =>
+        [...document.querySelectorAll("main section:first-child svg path")]
+          .map((path) => path.getAttribute("d"))
+          .join("") !== pausedFrame,
+      frame,
+    );
+    await page.getByRole("link", { name: "See the projects" }).click();
+    await page.waitForURL(/\/en\/projects\/?$/);
+    await page.goBack();
+    await pause.click();
+    await page.getByRole("button", { name: "Resume Marea" }).waitFor();
+  } finally {
+    await page.close();
+  }
+});
+
+test("Home keeps both illustrations and its localized actions without scripts", async () => {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false });
+  try {
+    await page.goto("/en/");
+    assert(
+      await page
+        .getByRole("heading", { name: "Elías Ablán", exact: true })
+        .isVisible(),
+    );
+    assert(
+      await page
+        .locator("main section")
+        .first()
+        .locator("svg")
+        .first()
+        .isVisible(),
+    );
+    assert(await page.locator("#about svg").first().isVisible());
+    assert.equal(
+      await page.getByRole("button", { name: /Marea|Núcleo/ }).count(),
+      0,
+    );
+    assert.equal(
+      await page
+        .getByRole("link", { name: "More about me" })
+        .getAttribute("href"),
+      "/en/about",
+    );
+  } finally {
+    await page.close();
+  }
+});
