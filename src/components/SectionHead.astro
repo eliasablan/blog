@@ -1,29 +1,15 @@
 ---
-// Boxed heading with an optional cell for a count.
 interface Props {
   as?: "h1" | "h2" | "p";
-  /** Optional count in the right cell. */
+  id?: string;
   aside?: string;
   class?: string;
 }
 
-const { as: Tag = "h2", aside, class: className } = Astro.props;
+const { as: Tag = "h2", id, aside, class: className } = Astro.props;
 ---
 
-<div
-  class:list={[
-    "boxhead font-mono text-xs font-bold tracking-[0.08em] uppercase",
-    aside ? "grid-cols-[auto_1fr_auto]" : "grid-cols-[auto_1fr]",
-    className,
-  ]}
->
-  <span class="font-normal" aria-hidden="true">//</span>
-  <Tag class="box-fill m-0 text-xs font-bold tracking-[0.08em]"><slot /></Tag>
-  {
-    aside && (
-      <span class="font-normal" aria-hidden="true">
-        {aside}
-      </span>
-    )
-  }
+<div class:list={["flex items-baseline justify-between gap-4", className]}>
+  <Tag id={id} class="display-heading text-3xl"><slot /></Tag>
+  {aside && <span class="text-sm text-tx-muted tabular-nums">{aside}</span>}
 </div>

@@ -2,6 +2,8 @@
 import { getCollection } from "astro:content";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import PostList from "@/components/PostList.astro";
+import SectionHead from "@/components/SectionHead.astro";
+import EmptyState from "@/components/EmptyState.astro";
 import ProjectCard from "@/components/ProjectCard.astro";
 import Link from "@/components/Link.astro";
 import { useTranslations, filterByLang, type Lang } from "@/i18n/utils";
@@ -50,23 +52,18 @@ const isEmpty = posts.length === 0 && projects.length === 0;
     </header>
 
     <div class="mt-[clamp(2.5rem,6vw,5rem)] max-w-5xl space-y-12">
-      {
-        isEmpty && (
-          <p class="border-t py-5 text-base text-tx-secondary">
-            {t("tags.empty")}
-          </p>
-        )
-      }
+      {isEmpty && <EmptyState>{t("tags.empty")}</EmptyState>}
 
       {
         posts.length > 0 && (
           <section aria-labelledby="posts-title">
-            <header class="mb-5 flex items-baseline justify-between gap-4">
-              <h2 id="posts-title" class="display-heading text-3xl">
-                {t("tags.articles")}
-              </h2>
-              <p class="text-sm text-tx-muted tabular-nums">{posts.length}</p>
-            </header>
+            <SectionHead
+              id="posts-title"
+              aside={String(posts.length)}
+              class="mb-5"
+            >
+              {t("tags.articles")}
+            </SectionHead>
             <PostList posts={posts} lang={lang} />
           </section>
         )
@@ -75,14 +72,13 @@ const isEmpty = posts.length === 0 && projects.length === 0;
       {
         projects.length > 0 && (
           <section aria-labelledby="projects-title">
-            <header class="mb-5 flex items-baseline justify-between gap-4">
-              <h2 id="projects-title" class="display-heading text-3xl">
-                {t("tags.projects")}
-              </h2>
-              <p class="text-sm text-tx-muted tabular-nums">
-                {projects.length}
-              </p>
-            </header>
+            <SectionHead
+              id="projects-title"
+              aside={String(projects.length)}
+              class="mb-5"
+            >
+              {t("tags.projects")}
+            </SectionHead>
             <ul class="m-0 flex list-none flex-col gap-6 p-0">
               {projects.map((project) => (
                 <li>

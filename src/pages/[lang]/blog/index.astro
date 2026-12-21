@@ -2,6 +2,8 @@
 import { getCollection } from "astro:content";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import PostList from "@/components/PostList.astro";
+import SectionHead from "@/components/SectionHead.astro";
+import EmptyState from "@/components/EmptyState.astro";
 import ThemesSection from "@/components/ThemesSection.astro";
 import { useTranslations, filterByLang, type Lang } from "@/i18n/utils";
 import { isPublished, sortPostsByRecent } from "@/lib/content";
@@ -37,25 +39,20 @@ const posts = filterByLang(await getCollection("blog"), lang)
     <div
       class="archive mt-[clamp(2.5rem,6vw,5rem)] grid gap-x-[clamp(2rem,7vw,7.5rem)] gap-y-12"
     >
-      <ThemesSection lang={lang} />
-
       <section aria-labelledby="posts-title">
-        <header class="mb-5 flex items-baseline justify-between gap-4">
-          <h2 id="posts-title" class="display-heading text-3xl">
-            {t("tags.articles")}
-          </h2>
-          <p class="text-sm text-tx-muted tabular-nums">{posts.length}</p>
-        </header>
+        <SectionHead id="posts-title" aside={String(posts.length)} class="mb-5"
+          >{t("tags.articles")}</SectionHead
+        >
         {
           posts.length === 0 ? (
-            <p class="border-t py-5 text-base text-tx-secondary">
-              {t("blog.empty")}
-            </p>
+            <EmptyState>{t("blog.empty")}</EmptyState>
           ) : (
             <PostList posts={posts} lang={lang} />
           )
         }
       </section>
+
+      <ThemesSection lang={lang} />
     </div>
   </div>
 </BaseLayout>
@@ -63,7 +60,7 @@ const posts = filterByLang(await getCollection("blog"), lang)
 <style>
   @media (min-width: 54rem) {
     .archive {
-      grid-template-columns: minmax(15rem, 1fr) minmax(0, 2.5fr);
+      grid-template-columns: minmax(0, 2.5fr) minmax(15rem, 1fr);
     }
   }
 </style>
