@@ -23,17 +23,60 @@ const links = [
 ];
 ---
 
-<footer
-  class="mx-auto w-full max-w-170 px-8 pt-16 pb-12 [view-transition-name:site-footer] max-[600px]:px-5 max-[600px]:pb-8"
->
-  <div class="rule-dots" aria-hidden="true"></div>
-  <div class="mt-6 flex flex-wrap gap-x-6 gap-y-3">
-    {links.map((link) => <Link href={link.href}>{link.label}</Link>)}
+<footer class="site-footer">
+  <div class="site-container footer-content">
+    <div class="footer-links">
+      {links.map((link) => <Link href={link.href}>{link.label}</Link>)}
+    </div>
+    <div class="footer-meta">
+      <p>© {year} Elias Ablan · Caracas, Venezuela</p>
+      <Link href="#top">
+        {t("footer.backToTop")}
+        <span aria-hidden="true">↑</span>
+      </Link>
+    </div>
   </div>
-  <p
-    class="dith-bar mt-8 mb-0 h-[calc(var(--cell)*3)] gap-3 pl-3 font-mono text-[11px] font-bold tracking-[0.08em] whitespace-nowrap uppercase [--dith-w:calc(var(--px)*12)]"
-  >
-    © {year} Elias Ablan · Caracas
-    <span class="dith ml-auto" aria-hidden="true"></span>
-  </p>
+  <div class="avila" aria-hidden="true"></div>
 </footer>
+
+<style>
+  .site-footer {
+    view-transition-name: site-footer;
+    padding-top: var(--space-section);
+  }
+
+  .footer-content {
+    border-top: var(--hairline) solid var(--rule);
+    font-size: 0.875rem;
+  }
+
+  .footer-links,
+  .footer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-3);
+    padding-block: 0.5rem;
+  }
+
+  .footer-links :global(a),
+  .footer-meta :global(a) {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.35em;
+  }
+
+  .footer-meta {
+    justify-content: space-between;
+    border-top: var(--hairline) solid var(--rule);
+    color: var(--tx-secondary);
+  }
+
+  .avila {
+    height: clamp(8.125rem, 18vw, 28.75rem);
+    background-color: color-mix(in srgb, var(--ink) 88%, var(--accent));
+    mask: url("../assets/avila.svg") center / 100% 100% no-repeat;
+    pointer-events: none;
+  }
+</style>

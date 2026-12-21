@@ -333,3 +333,120 @@ test("Service illustrations respond to pointer hover and respect reduced motion"
     await page.close();
   }
 });
+
+test("the localized footer returns keyboard users to the top", async () => {
+  const page = await browser.newPage({
+    baseURL,
+    viewport: { width: 320, height: 740 },
+    reducedMotion: "reduce",
+  });
+  try {
+    for (const [path, name] of [
+      ["/es/sobre-mi/", "Volver arriba"],
+      ["/en/about/", "Back to top"],
+    ]) {
+      await page.goto(path);
+      const topLink = page.getByRole("contentinfo").getByRole("link", { name });
+      await topLink.focus({ timeout: 2000 });
+      assert(await page.evaluate(() => scrollY > 0));
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(() => scrollY === 0);
+      await page.keyboard.press("Tab");
+      assert(
+        await page
+          .getByRole("banner")
+          .getByRole("link", { name: /ea\./ })
+          .evaluate((element) => element.matches(":focus-visible")),
+      );
+    }
+  } finally {
+    await page.close();
+  }
+});
+
+test("the keyboard can reach the localized contact form below the sticky header", async () => {
+  const page = await browser.newPage({
+    baseURL,
+    viewport: { width: 320, height: 740 },
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const banner = page.getByRole("banner");
+  try {
+    for (const [lang, about, contact, name] of [
+      ["es", "/es/sobre-mi/", "Contacto", "Nombre"],
+      ["en", "/en/about/", "Contact", "Name"],
+    ]) {
+      await page.goto(about);
+      const link = banner.getByRole("link", { name: contact, exact: true });
+      for (let i = 0; i < 10; i++) {
+        await page.keyboard.press("Tab");
+        if (await link.evaluate((element) => element.matches(":focus-visible")))
+          break;
+      }
+      assert(
+        await link.evaluate((element) => element.matches(":focus-visible")),
+      );
+      await page.keyboard.press("Enter");
+      await page.waitForURL(new URL(`/${lang}/#contact`, baseURL).href);
+
+      const heading = page.getByRole("heading", { name: contact, exact: true });
+      await heading.waitFor();
+      const headerBottom = await banner.evaluate(
+        (element) => element.getBoundingClientRect().bottom,
+      );
+      assert(
+        await heading.evaluate((element, bottom) => {
+          const rect = element.getBoundingClientRect();
+          return rect.top >= bottom && rect.bottom <= innerHeight;
+        }, headerBottom),
+      );
+
+      const field = page.getByRole("textbox", { name, exact: true });
+      for (let i = 0; i < 5; i++) {
+        await page.keyboard.press("Tab");
+        if (
+          await field.evaluate((element) => element.matches(":focus-visible"))
+        )
+          break;
+      }
+      assert(
+        await field.evaluate((element, bottom) => {
+          const rect = element.getBoundingClientRect();
+          return element.matches(":focus-visible") && rect.top >= bottom;
+        }, headerBottom),
+      );
+    }
+  } finally {
+    await page.close();
+  }
+});
+
+test("the language switch opens the matching project and exposes a missing translation", async () => {
+  const page = await browser.newPage({ baseURL, reducedMotion: "reduce" });
+  const banner = page.getByRole("banner");
+  try {
+    await page.goto("/es/proyectos/autosfront/");
+    const english = banner.getByRole("link", { name: "Switch to English" });
+    assert.equal(await english.getAttribute("href"), "/en/projects/autosfront");
+    await english.click();
+    await page.waitForURL(/\/en\/projects\/autosfront\/?$/);
+    const spanish = banner.getByRole("link", { name: "Cambiar a español" });
+    assert.equal(
+      await spanish.getAttribute("href"),
+      "/es/proyectos/autosfront",
+    );
+    await page.goBack();
+    await english.waitFor();
+
+    await page.goto("/en/blog/building-autosfront/");
+    const unavailable = banner.getByRole("link", {
+      name: "Not translated yet",
+    });
+    await unavailable.waitFor({ timeout: 2000 });
+    assert(await unavailable.isDisabled());
+    assert.equal(await spanish.count(), 0);
+  } finally {
+    await page.close();
+  }
+});
