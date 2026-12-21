@@ -202,3 +202,70 @@ test("theme follows the system until a choice persists through recovery and relo
     await page.close();
   }
 });
+
+test("contact form validates, prevents duplicates, and supports retry in both languages", async () => {
+  for (const lang of ["es", "en"]) {
+    const page = await browser.newPage({
+      baseURL,
+      viewport: { width: 375, height: 900 },
+      reducedMotion: "reduce",
+    });
+    try {
+      let requests = 0;
+      let release;
+      await page.route("**/api/contact", async (route) => {
+        requests++;
+        if (requests === 1) {
+          await new Promise((resolve) => {
+            release = resolve;
+          });
+          await route.fulfill({ status: 500, json: { ok: false } });
+        } else {
+          await route.fulfill({ status: 200, json: { ok: true } });
+        }
+      });
+      await page.goto(`/${lang}/`);
+      const form = page.locator("#contact-form");
+      await form.locator('button[type="submit"]').click();
+      assert.equal(
+        await page.locator("#contact-name").getAttribute("aria-invalid"),
+        "true",
+      );
+      assert.equal(
+        await page
+          .locator("#contact-name")
+          .evaluate((el) => el === document.activeElement),
+        true,
+      );
+      await form.locator('[name="name"]').fill("Test Client");
+      await form.locator('[name="email"]').fill("client@example.com");
+      await form.locator('[name="message"]').fill("A message about a project.");
+      await form.locator('button[type="submit"]').click();
+      await page.waitForFunction(
+        () => document.querySelector("#contact-form fieldset").disabled,
+      );
+      assert.equal(requests, 1);
+      assert.equal(
+        await form.locator('button[type="submit"]').isDisabled(),
+        true,
+      );
+      release();
+      await page.waitForFunction(
+        () => document.querySelector("[data-status]").dataset.state === "error",
+      );
+      assert.equal(
+        await form.locator('[name="message"]').inputValue(),
+        "A message about a project.",
+      );
+      await form.locator('button[type="submit"]').click();
+      await page.waitForFunction(
+        () =>
+          document.querySelector("[data-status]").dataset.state === "success",
+      );
+      assert.equal(await form.locator('[name="message"]').inputValue(), "");
+      assert.equal(requests, 2);
+    } finally {
+      await page.close();
+    }
+  }
+});
