@@ -359,12 +359,18 @@ test("contact form validates, prevents duplicates, and supports retry in both la
     try {
       let requests = 0;
       let release;
+      const gate = new Promise((resolve) => {
+        release = resolve;
+      });
+      let intercepted;
+      const interception = new Promise((resolve) => {
+        intercepted = resolve;
+      });
       await page.route("**/api/contact", async (route) => {
         requests++;
         if (requests === 1) {
-          await new Promise((resolve) => {
-            release = resolve;
-          });
+          intercepted();
+          await gate;
           await route.fulfill({ status: 500, json: { ok: false } });
         } else {
           await route.fulfill({ status: 200, json: { ok: true } });
@@ -389,6 +395,17 @@ test("contact form validates, prevents duplicates, and supports retry in both la
       await form.locator('button[type="submit"]').click();
       await page.waitForFunction(
         () => document.querySelector("#contact-form fieldset").disabled,
+      );
+      await interception;
+      assert.equal(
+        await form.locator("fieldset").getAttribute("aria-busy"),
+        "true",
+      );
+      assert.equal(
+        await form
+          .locator("[data-status]")
+          .evaluate((el) => !!el.closest("[aria-busy=true]")),
+        false,
       );
       assert.equal(requests, 1);
       assert.equal(
@@ -693,6 +710,37 @@ test("Home keeps both illustrations and its localized actions without scripts", 
         .getAttribute("href"),
       "/en/about",
     );
+  } finally {
+    await page.close();
+  }
+});
+
+test("contact validation follows locale through same-document switches", async () => {
+  const page = await browser.newPage({ baseURL, reducedMotion: "reduce" });
+  try {
+    await page.goto("/en/");
+    await page.evaluate(() => {
+      window.roundtripMarker = true;
+    });
+    for (const [lang, message, switchLabel] of [
+      ["en", "This field is required.", "Cambiar a español"],
+      ["es", "Este campo es obligatorio.", "Switch to English"],
+      ["en", "This field is required.", "Cambiar a español"],
+      ["es", "Este campo es obligatorio.", null],
+    ]) {
+      await page.locator('#contact-form button[type="submit"]').click();
+      assert.equal(
+        await page.locator("#contact-name-error").textContent(),
+        message,
+      );
+      assert.equal(await page.evaluate(() => window.roundtripMarker), true);
+      if (switchLabel) {
+        await page
+          .getByRole("link", { name: switchLabel, exact: true })
+          .click();
+        await page.waitForURL(new RegExp(`/${lang === "en" ? "es" : "en"}/?$`));
+      }
+    }
   } finally {
     await page.close();
   }

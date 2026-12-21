@@ -3,11 +3,6 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-:root {
-  /* Legacy contact status marker, pending form migration. */
-  --dith-ramp: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 4' shape-rendering='crispEdges'><path d='M0 0h1v1h-1zM0 2h1v1h-1zM1 0h1v1h-1zM1 1h1v1h-1zM1 2h1v1h-1zM1 3h1v1h-1zM2 0h1v1h-1zM2 2h1v1h-1zM3 0h1v1h-1zM3 1h1v1h-1zM3 2h1v1h-1zM3 3h1v1h-1zM4 0h1v1h-1zM4 2h1v1h-1zM5 1h1v1h-1zM5 3h1v1h-1zM6 0h1v1h-1zM6 2h1v1h-1zM7 1h1v1h-1zM7 3h1v1h-1zM8 0h1v1h-1zM8 2h1v1h-1zM10 0h1v1h-1zM10 2h1v1h-1zM12 0h1v1h-1zM14 2h1v1h-1z'/></svg>");
-}
-
 @theme inline {
   /* Raw */
   --color-paper: var(--paper);
@@ -113,8 +108,7 @@
   }
 
   .ctl,
-  .button,
-  .dith-bar {
+  .button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -136,8 +130,7 @@
     padding-inline: 0.5rem;
   }
 
-  .button-primary,
-  .dith-bar {
+  .button-primary {
     background-color: var(--accent);
     color: var(--paper);
     border-color: transparent;
@@ -154,13 +147,13 @@
     border-color: transparent;
   }
 
-  :is(a, button):is(.button, .ctl, .dith-bar) {
+  :is(a, button):is(.button, .ctl) {
     cursor: pointer;
     transition:
       background-color var(--dur-hover) var(--ease-out),
       transform var(--dur-press) var(--ease-out);
   }
-  :is(.button, .ctl, .dith-bar):not(:disabled, [aria-disabled="true"]):active {
+  :is(.button, .ctl):not(:disabled, [aria-disabled="true"]):active {
     transform: scale(var(--press-scale));
     opacity: var(--press-opacity);
   }
@@ -168,10 +161,7 @@
     :is(.button, .ctl):not(:disabled, [aria-disabled="true"]):hover {
       background-color: var(--ui-hover);
     }
-    :is(.button-primary, a.dith-bar, button.dith-bar):not(
-        :disabled,
-        [aria-disabled="true"]
-      ):hover {
+    :is(.button-primary):not(:disabled, [aria-disabled="true"]):hover {
       background-color: var(--ink);
     }
   }
@@ -210,35 +200,6 @@
     background-color: var(--bg-secondary);
     border-color: var(--rule);
     cursor: not-allowed;
-  }
-
-  /* Keep existing template structure usable during the page migrations. */
-  .dith,
-  .checker {
-    display: none;
-  }
-  .dith-bar {
-    display: flex;
-    justify-content: flex-start;
-    padding-inline-end: var(--space-2);
-  }
-  .boxhead {
-    display: grid;
-    grid-auto-flow: column;
-    align-items: center;
-    border-block-end: var(--hairline) solid var(--rule);
-  }
-  .boxhead > * {
-    display: flex;
-    align-items: center;
-    padding: 0.625rem 0.875rem;
-  }
-  .boxhead > .box-fill {
-    background-color: var(--ink);
-    color: var(--paper);
-  }
-  .rule-dots {
-    border-block-start: var(--hairline) solid var(--rule);
   }
 }
 

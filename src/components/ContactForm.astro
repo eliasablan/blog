@@ -15,7 +15,17 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 ---
 
-<form id="contact-form" novalidate data-lang={lang}>
+<form
+  id="contact-form"
+  novalidate
+  data-lang={lang}
+  data-required={t("contact.form.required")}
+  data-invalid-email={t("contact.form.invalidEmail")}
+  data-too-short={t("contact.form.tooShort")}
+  data-sending={t("contact.form.submitting")}
+  data-success={t("contact.form.success")}
+  data-failure={t("contact.form.error")}
+>
   {/* Disabled as a whole while sending. */}
   <fieldset class="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
     <div class="group">
@@ -164,22 +174,15 @@ const t = useTranslations(lang);
   }
 </style>
 
-<script
-  is:inline
-  define:vars={{
-    required: t("contact.form.required"),
-    invalidEmail: t("contact.form.invalidEmail"),
-    tooShort: t("contact.form.tooShort"),
-    sending: t("contact.form.submitting"),
-    success: t("contact.form.success"),
-    failure: t("contact.form.error"),
-  }}
->
+<script>
+  // @ts-nocheck
   function wireContactForm() {
     const form = document.getElementById("contact-form");
     if (!form || form.dataset.wired === "1") return;
     form.dataset.wired = "1";
 
+    const { required, invalidEmail, tooShort, sending, success, failure } =
+      form.dataset;
     const fieldset = form.querySelector("fieldset");
     const submitLabel = form.querySelector("[data-submit-label]");
     const submittingLabel = form.querySelector("[data-submitting-label]");
@@ -243,7 +246,7 @@ const t = useTranslations(lang);
 
       const focused = document.activeElement;
       fieldset.disabled = true;
-      form.setAttribute("aria-busy", "true");
+      fieldset.setAttribute("aria-busy", "true");
       submitLabel.hidden = true;
       submittingLabel.hidden = false;
       setStatus("sending", sending);
@@ -262,7 +265,7 @@ const t = useTranslations(lang);
       }
 
       fieldset.disabled = false;
-      form.removeAttribute("aria-busy");
+      fieldset.removeAttribute("aria-busy");
       submitLabel.hidden = false;
       submittingLabel.hidden = true;
       if (ok) form.reset();
