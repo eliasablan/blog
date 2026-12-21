@@ -39,19 +39,16 @@
 
   html {
     scroll-behavior: smooth;
-    /* Keep anchor targets (/#contact, article headings) clear of the sticky
-       header: 81px on desktop, 109px when the nav drops to its own row, up to
-       156px when it wraps again on very narrow phones. */
-    scroll-padding-top: 96px;
+    scroll-padding-top: 6.5rem;
   }
-  @media (max-width: 1023px) {
+  @media (width < 46rem) {
     html {
-      scroll-padding-top: 128px;
+      scroll-padding-top: 7.5rem;
     }
   }
-  @media (max-width: 380px) {
+  @media (width < 20rem), (max-height: 30rem) {
     html {
-      scroll-padding-top: 168px;
+      scroll-padding-top: 1rem;
     }
   }
 
