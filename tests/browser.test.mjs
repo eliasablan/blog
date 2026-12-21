@@ -220,20 +220,45 @@ test("Spanish Blog stays empty and Topics show the locally published content", a
   }
 });
 
-test("project covers load when opening a project from either language's listing", async () => {
-  const page = await browser.newPage({ baseURL });
+test("project covers load on both listings, on detail pages, and after returning", async () => {
+  const page = await browser.newPage({ baseURL, reducedMotion: "reduce" });
   try {
-    for (const path of ["/en/projects", "/es/proyectos"]) {
+    for (const [path, backLabel] of [
+      ["/en/projects", "← Back to projects"],
+      ["/es/proyectos", "← Volver a proyectos"],
+    ]) {
       assert.equal((await page.goto(path)).status(), 200);
       const project = page.locator(`main a[href^="${path}/"]`).first();
       const href = await project.getAttribute("href");
-      await project.click();
-      await page.waitForURL(new URL(href, baseURL).href);
+      const listingCover = page.getByRole("main").getByRole("img").first();
+      await listingCover.scrollIntoViewIfNeeded({ timeout: 5000 });
+      await listingCover.evaluate((image) => image.decode());
+      const alt = await listingCover.getAttribute("alt");
+      assert(alt, href);
 
-      const cover = page.locator("article figure img").first();
+      await project.click();
+      const detailPath = new URL(href, baseURL).pathname.replace(/\/$/, "");
+      await page.waitForURL(
+        (url) => url.pathname.replace(/\/$/, "") === detailPath,
+      );
+
+      const cover = page
+        .getByRole("article")
+        .getByRole("img", { name: alt, exact: true });
       await cover.scrollIntoViewIfNeeded();
       await cover.evaluate((image) => image.decode());
       assert(await cover.evaluate((image) => image.naturalWidth > 0), href);
+
+      await page
+        .getByRole("main")
+        .getByRole("link", { name: backLabel })
+        .first()
+        .click();
+      await page.waitForURL((url) => url.pathname.replace(/\/$/, "") === path);
+      await listingCover.scrollIntoViewIfNeeded();
+      await listingCover.evaluate((image) => image.decode());
+      assert.equal(await listingCover.getAttribute("alt"), alt);
+      await project.waitFor();
     }
   } finally {
     await page.close();
