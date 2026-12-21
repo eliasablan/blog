@@ -10,6 +10,7 @@ import { codeFrame, inkTheme } from "./src/lib/codeFrame.ts";
 export default defineConfig({
   site: "https://eablan.dev",
   output: "static",
+  session: { driver: { entrypoint: "unstorage/drivers/null" } },
   adapter: cloudflare({
     imageService: "compile",
     // The dev image endpoint uses the Cloudflare Images binding.
