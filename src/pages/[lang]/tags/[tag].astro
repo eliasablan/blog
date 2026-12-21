@@ -3,8 +3,6 @@ import { getCollection } from "astro:content";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import PostList from "@/components/PostList.astro";
 import ProjectCard from "@/components/ProjectCard.astro";
-import SectionHead from "@/components/SectionHead.astro";
-import EmptyState from "@/components/EmptyState.astro";
 import Link from "@/components/Link.astro";
 import { useTranslations, filterByLang, type Lang } from "@/i18n/utils";
 import { sectionPath } from "@/i18n/routes";
@@ -27,7 +25,6 @@ const lang = Astro.params.lang as Lang;
 const { tag } = Astro.props as { tag: TagSlug };
 const t = useTranslations(lang);
 const label = tagLabels[tag][lang];
-const pad = (n: number) => String(n).padStart(2, "0");
 
 const posts = filterByLang(await getCollection("blog"), lang)
   .filter((p) => isPublished(p) && p.data.tags.includes(tag))
@@ -41,58 +38,61 @@ const isEmpty = posts.length === 0 && projects.length === 0;
 ---
 
 <BaseLayout title={`${label} — Elías Ablán`} description={label}>
-  <div
-    class="mx-auto max-w-170 px-8 pt-16 pb-24 max-[600px]:px-5 max-[600px]:pt-10 max-[600px]:pb-16"
-  >
-    <header>
-      <SectionHead as="p" aside={pad(posts.length + projects.length)}>
-        {t("tags.eyebrow")}
-      </SectionHead>
+  <div class="site-container py-(--space-section)">
+    <Link href={`${sectionPath(lang, "blog")}#topics`}>{t("blog.back")}</Link>
+    <header class="mt-6">
+      <p class="mb-3 text-sm text-tx-secondary">{t("tags.eyebrow")}</p>
       <h1
-        class="mt-9 mb-0 font-pixel text-[clamp(26px,3.5vw,42px)] leading-[1.12] font-bold tracking-[0.01em] text-balance"
+        class="display-heading max-w-[23ch] text-[clamp(2.5rem,5.5vw,5.5rem)] [overflow-wrap:anywhere]"
       >
         {label}
       </h1>
     </header>
 
-    {
-      isEmpty && (
-        <div class="mt-12">
-          <EmptyState>{t("tags.empty")}</EmptyState>
-        </div>
-      )
-    }
+    <div class="mt-[clamp(2.5rem,6vw,5rem)] max-w-5xl space-y-12">
+      {
+        isEmpty && (
+          <p class="border-t py-5 text-base text-tx-secondary">
+            {t("tags.empty")}
+          </p>
+        )
+      }
 
-    {
-      posts.length > 0 && (
-        <section class="mt-12">
-          <SectionHead aside={pad(posts.length)} class="mb-6">
-            {t("tags.articles")}
-          </SectionHead>
-          <PostList posts={posts} lang={lang} />
-        </section>
-      )
-    }
+      {
+        posts.length > 0 && (
+          <section aria-labelledby="posts-title">
+            <header class="mb-5 flex items-baseline justify-between gap-4">
+              <h2 id="posts-title" class="display-heading text-3xl">
+                {t("tags.articles")}
+              </h2>
+              <p class="text-sm text-tx-muted tabular-nums">{posts.length}</p>
+            </header>
+            <PostList posts={posts} lang={lang} />
+          </section>
+        )
+      }
 
-    {
-      projects.length > 0 && (
-        <section class="mt-16">
-          <SectionHead aside={pad(projects.length)} class="mb-6">
-            {t("tags.projects")}
-          </SectionHead>
-          <ul class="m-0 flex list-none flex-col gap-6 p-0">
-            {projects.map((project) => (
-              <li>
-                <ProjectCard project={project} lang={lang} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )
-    }
-
-    <p class="mt-12 mb-0">
-      <Link href={`${sectionPath(lang, "blog")}#topics`}>{t("blog.back")}</Link>
-    </p>
+      {
+        projects.length > 0 && (
+          <section aria-labelledby="projects-title">
+            <header class="mb-5 flex items-baseline justify-between gap-4">
+              <h2 id="projects-title" class="display-heading text-3xl">
+                {t("tags.projects")}
+              </h2>
+              <p class="text-sm text-tx-muted tabular-nums">
+                {projects.length}
+              </p>
+            </header>
+            <ul class="m-0 flex list-none flex-col gap-6 p-0">
+              {projects.map((project) => (
+                <li>
+                  <ProjectCard project={project} lang={lang} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+    </div>
   </div>
 </BaseLayout>

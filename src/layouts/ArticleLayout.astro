@@ -4,7 +4,9 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import type { Lang } from "@/i18n/ui";
 import { useTranslations } from "@/i18n/utils";
 import { tagLabels, tagPath } from "@/i18n/tags";
-import Button from "@/components/starwind/Button.astro";
+import ArticleTable from "@/components/ArticleTable.astro";
+import "@/styles/article.css";
+import { sectionPath } from "@/i18n/routes";
 import Link from "@/components/Link.astro";
 
 interface Props {
@@ -31,7 +33,6 @@ const minutes = Math.max(1, Math.round(words / 200));
 const readingLabel = `${minutes} ${t("blog.readingTime")}`;
 
 const bylineAuthor = `${t("article.byline.prefix")} Elias Ablan`;
-const bylineCity = "Caracas";
 const tags = post.data.tags ?? [];
 ---
 
@@ -40,101 +41,65 @@ const tags = post.data.tags ?? [];
   description={post.data.description}
   altLangHref={altLangHref}
 >
-  <article
-    class="mx-auto max-w-170 px-8 pt-16 pb-24 max-[600px]:px-5 max-[600px]:pt-10 max-[600px]:pb-16"
-  >
-    <header>
+  <article class="reading-column">
+    <header class="border-b pb-8">
       <div
-        class:list={[
-          "boxhead font-mono text-[11px] leading-[1.4] tracking-[0.08em] uppercase",
-          tags[0] ? "grid-cols-[auto_1fr_auto]" : "grid-cols-[auto_1fr]",
-        ]}
+        class="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm text-tx-secondary"
       >
-        <span aria-hidden="true">//</span>
         {
           tags[0] && (
-            <a
-              href={tagPath(lang, tags[0])}
-              class="box-fill font-bold text-paper no-underline decoration-dotted underline-offset-4 hover:underline focus-visible:-outline-offset-4 focus-visible:outline-paper"
-            >
+            <Link href={tagPath(lang, tags[0])}>
               {tagLabels[tags[0]][lang]}
-            </a>
+            </Link>
           )
         }
-        <span class="text-tx-secondary">{readingLabel}</span>
+        <span>{readingLabel}</span>
       </div>
 
       <h1
-        class="mt-9 mb-0 font-serif text-[clamp(32px,5vw,52px)] leading-[1.08] font-semibold tracking-[-0.018em] text-balance text-foreground"
+        class="display-heading mt-5 text-[clamp(2rem,4.6vw,4.25rem)]"
         transition:name={`post-${key}-title`}
       >
         {post.data.title}
       </h1>
 
       <p
-        class="m-0 mt-6 text-[22px] leading-[1.4] font-normal text-pretty text-tx-secondary italic max-[600px]:text-[19px]"
+        class="mt-5 text-[clamp(1.125rem,2vw,1.375rem)] leading-relaxed text-pretty text-tx-secondary"
       >
         <span transition:name={`post-${key}-description`}
           >{post.data.description}</span
         >
       </p>
 
-      <div class="rule-dots mt-8" aria-hidden="true"></div>
-
       <div
-        class="mt-6 flex items-center gap-3 font-mono text-[11px] leading-[18px] tracking-[0.08em] uppercase"
+        class="mt-6 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm text-tx-secondary"
       >
-        <span
-          class="grid size-[calc(var(--cell)*3)] flex-none place-items-center bg-ink font-pixel text-[13px] font-bold tracking-normal text-paper"
-          aria-hidden="true">EA</span
+        <span>{bylineAuthor} <span aria-hidden="true">·</span> Caracas</span>
+        <time
+          datetime={post.data.publishedAt.toISOString()}
+          transition:name={`post-${key}-date`}>{dateLabel}</time
         >
-        <span class="flex flex-col">
-          <span class="text-foreground">
-            {bylineAuthor}
-            <span class="mx-1 text-tx-muted" aria-hidden="true">·</span>
-            {bylineCity}
-          </span>
-          <time
-            class="text-tx-secondary"
-            datetime={post.data.publishedAt.toISOString()}>{dateLabel}</time
-          >
-        </span>
       </div>
     </header>
 
-    <div class="article-body mt-12">
-      <Content />
+    <div class="article-body mt-8">
+      <Content components={{ table: ArticleTable }} />
     </div>
 
-    <footer class="mt-16">
-      <div class="flex items-center gap-3">
-        <span
-          class="dith-bar h-[calc(var(--cell)*2)] pl-3 font-mono text-[11px] font-bold tracking-[0.08em] uppercase [--dith-w:calc(var(--px)*12)]"
-        >
-          <span aria-hidden="true">//</span>{t("article.end")}
-          <span class="dith ml-2" aria-hidden="true"></span>
-        </span>
-        <span class="rule-dots flex-1" aria-hidden="true"></span>
-      </div>
-
+    <footer class="mt-12 border-t pt-6">
       {
         tags.length > 0 && (
-          <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
-            <p
-              id="post-topics"
-              class="m-0 font-mono text-[11px] tracking-[0.12em] text-tx-muted uppercase"
-            >
+          <div class="mb-6 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <p id="post-topics" class="text-sm text-tx-secondary">
               {t("topics.title")}
             </p>
             <ul
-              class="m-0 flex list-none flex-wrap gap-2 p-0"
+              class="flex list-none flex-wrap gap-x-4 p-0"
               aria-labelledby="post-topics"
             >
-              {tags.map((tg) => (
+              {tags.map((tag) => (
                 <li>
-                  <Button href={tagPath(lang, tg)} variant="outline" size="sm">
-                    {tagLabels[tg][lang]}
-                  </Button>
+                  <Link href={tagPath(lang, tag)}>{tagLabels[tag][lang]}</Link>
                 </li>
               ))}
             </ul>
@@ -142,9 +107,16 @@ const tags = post.data.tags ?? [];
         )
       }
 
-      <Link href={`/${lang}/blog`} class="mt-12 inline-block">
-        {t("blog.back")}
-      </Link>
+      <Link href={sectionPath(lang, "blog")}>{t("blog.back")}</Link>
     </footer>
   </article>
 </BaseLayout>
+
+<style>
+  .reading-column {
+    width: min(100% - var(--gutter) * 2, var(--measure));
+    margin-inline: auto;
+    padding-block: clamp(2.5rem, 6vw, 6rem) var(--space-section);
+    overflow-wrap: anywhere;
+  }
+</style>

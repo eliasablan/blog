@@ -99,6 +99,127 @@ test("a keyboard-focused Topic keeps a visible outline under the pointer", async
   }
 });
 
+test("English Home and Blog lead to a published Post and back", async () => {
+  const page = await browser.newPage({
+    baseURL,
+    viewport: { width: 320, height: 800 },
+    colorScheme: "dark",
+    reducedMotion: "reduce",
+  });
+  try {
+    const title = "Building Autosfront for used-car consignment in Caracas";
+    const main = page.getByRole("main");
+    const writing = main.getByRole("region", { name: "Writing" });
+    const posts = main.getByRole("region", { name: "Posts" });
+    const postTitles = (region) => region.getByRole("heading", { level: 3 });
+
+    assert.equal((await page.goto("/en/")).status(), 200);
+    const featured = await postTitles(writing).allTextContents();
+    assert.equal(featured.length, 3);
+    assert.equal(featured[0].trim(), title);
+    await writing.getByRole("link", { name: "See all posts" }).click();
+    await page.waitForURL(/\/en\/blog\/?$/);
+    const published = await postTitles(posts).allTextContents();
+    assert(published.length > featured.length);
+    assert.deepEqual(published.slice(0, 3), featured);
+
+    const postPath = "/en/blog/building-autosfront";
+    assert.equal((await page.goto(postPath)).status(), 200);
+    assert(
+      await main.getByRole("heading", { name: title, level: 1 }).isVisible(),
+    );
+    await page.evaluate(() => document.fonts.ready);
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    assert.match(
+      await page.locator('link[rel="canonical"]').getAttribute("href"),
+      /^https:\/\/eablan\.dev\/en\/blog\/building-autosfront\/?$/,
+    );
+    assert.equal(
+      await page.locator('link[rel="alternate"][hreflang="es"]').count(),
+      0,
+    );
+    await assertAccessible(page, postPath);
+
+    await main.getByRole("link", { name: "Back to blog" }).click();
+    await page.waitForURL(/\/en\/blog\/?$/);
+    await posts.getByRole("link", { name: title, exact: true }).click();
+    await page.waitForURL(/\/en\/blog\/building-autosfront\/?$/);
+    const rss = await page.request.get("/en/rss.xml");
+    assert.equal(rss.status(), 200);
+    assert.match(await rss.text(), /<item>[\s\S]*building-autosfront/);
+  } finally {
+    await page.close();
+  }
+});
+
+test("Spanish Blog stays empty and Topics show the locally published content", async () => {
+  const page = await browser.newPage({
+    baseURL,
+    viewport: { width: 375, height: 900 },
+    colorScheme: "light",
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  try {
+    const main = page.getByRole("main");
+    assert.equal((await page.goto("/es/")).status(), 200);
+    assert.equal(
+      await main.getByRole("heading", { name: "Escritos" }).count(),
+      0,
+    );
+
+    const blogPath = "/es/blog/";
+    assert.equal((await page.goto(blogPath)).status(), 200);
+    assert(
+      await main.getByText("Todavía no hay posts publicados.").isVisible(),
+    );
+    await assertAccessible(page, blogPath);
+
+    const topics = main.getByRole("region", { name: "Temas" });
+    const web = topics.getByRole("link", { name: /^Desarrollo web \d+$/ });
+    const count = Number((await web.textContent()).trim().match(/\d+$/)[0]);
+    await web.tap();
+    await page.waitForURL(/\/es\/tags\/web-development\/?$/);
+    const projects = main.getByRole("region", { name: "Proyectos" });
+    assert(
+      await projects
+        .getByRole("link", { name: "Autosfront", exact: true })
+        .isVisible(),
+    );
+    assert.equal(
+      await projects.locator('a[href^="/es/proyectos/"]').count(),
+      count,
+    );
+    assert.equal(await main.getByRole("heading", { name: "Posts" }).count(), 0);
+    await main.getByRole("link", { name: "Volver al blog" }).tap();
+    await page.waitForURL(/\/es\/blog\/?#topics$/);
+
+    await topics.getByRole("link", { name: "Hardware 0" }).tap();
+    await page.waitForURL(/\/es\/tags\/hardware\/?$/);
+    assert(
+      await main.getByText("Aún no hay contenido bajo este tema.").isVisible(),
+    );
+
+    assert.equal((await page.goto("/en/tags/networks")).status(), 200);
+    const posts = main.getByRole("region", { name: "Posts" });
+    assert(
+      await posts
+        .getByRole("link", { name: /What carried over from Linux/ })
+        .isVisible(),
+    );
+    assert.equal(
+      await main.getByRole("heading", { name: "Projects" }).count(),
+      0,
+    );
+  } finally {
+    await page.close();
+  }
+});
+
 test("project covers load when opening a project from either language's listing", async () => {
   const page = await browser.newPage({ baseURL });
   try {
