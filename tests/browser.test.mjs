@@ -14,6 +14,23 @@ after(async () => {
   await browser?.close();
 });
 
+async function assertAccessible(page, path) {
+  await page.addScriptTag({ path: axePath });
+  const violations = await page.evaluate(async () => {
+    const result = await window.axe.run({
+      runOnly: {
+        type: "tag",
+        values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+      },
+    });
+    return result.violations.map(({ id, nodes }) => ({
+      id,
+      targets: nodes.map(({ target }) => target),
+    }));
+  });
+  assert.deepEqual(violations, [], path);
+}
+
 test("mobile About pages fit the viewport and name the language switcher", async () => {
   const page = await browser.newPage({
     baseURL,
@@ -35,20 +52,7 @@ test("mobile About pages fit the viewport and name the language switcher", async
       assert.equal(await switcher.getAttribute("hreflang"), target);
       assert(await switcher.locator('svg[aria-hidden="true"]').isVisible());
       assert.equal((await switcher.textContent()).trim(), "");
-      await page.addScriptTag({ path: axePath });
-      const violations = await page.evaluate(async () => {
-        const result = await window.axe.run({
-          runOnly: {
-            type: "tag",
-            values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
-          },
-        });
-        return result.violations.map(({ id, nodes }) => ({
-          id,
-          targets: nodes.map(({ target }) => target),
-        }));
-      });
-      assert.deepEqual(violations, [], path);
+      await assertAccessible(page, path);
     }
   } finally {
     await page.close();
@@ -115,24 +119,85 @@ test("project covers load when opening a project from either language's listing"
   }
 });
 
-test("missing pages return a localized HTTP 404", async () => {
-  const page = await browser.newPage({ baseURL });
-  try {
-    for (const [lang, heading] of [
-      ["es", /esta página no está disponible/i],
-      ["en", /this page is not available/i],
-    ]) {
-      assert.equal(
-        (await page.goto(`/${lang}/missing-browser-test-page`)).status(),
-        404,
-      );
-      assert.equal(await page.locator("html").getAttribute("lang"), lang);
-      assert(
-        await page
-          .getByRole("heading", { name: heading, level: 1 })
-          .isVisible(),
-      );
+for (const colorScheme of ["dark", "light"]) {
+  test(`localized 404 recovery works at 320px in ${colorScheme} mode`, async () => {
+    const page = await browser.newPage({
+      baseURL,
+      colorScheme,
+      viewport: { width: 320, height: 740 },
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    try {
+      for (const [lang, heading, home, blog] of [
+        [
+          "es",
+          "Esta página no está disponible",
+          "Volver al inicio",
+          "Ver el blog",
+        ],
+        ["en", "This page is not available", "Back home", "Read the blog"],
+      ]) {
+        const path = `/${lang}/missing-browser-test-page`;
+        assert.equal((await page.goto(path)).status(), 404);
+        assert.equal(await page.locator("html").getAttribute("lang"), lang);
+        assert(
+          await page
+            .getByRole("heading", { name: heading, level: 1 })
+            .isVisible(),
+        );
+        await page.evaluate(() => document.fonts.ready);
+        assert(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        );
+        await assertAccessible(page, path);
+        for (const [name, destination] of [
+          [home, `/${lang}/`],
+          [blog, `/${lang}/blog`],
+        ]) {
+          const recovery = page.getByRole("main").getByRole("link", { name });
+          await recovery.click();
+          await page.waitForURL(
+            (url) =>
+              url.pathname.replace(/\/$/, "") ===
+              destination.replace(/\/$/, ""),
+          );
+          await page.goBack();
+          await recovery.waitFor();
+        }
+      }
+    } finally {
+      await page.close();
     }
+  });
+}
+
+test("theme follows the system until a choice persists through recovery and reload", async () => {
+  const page = await browser.newPage({
+    baseURL,
+    colorScheme: "dark",
+    reducedMotion: "reduce",
+  });
+  try {
+    await page.goto("/en/missing-browser-test-page");
+    const scheme = () =>
+      page.locator("html").evaluate((el) => getComputedStyle(el).colorScheme);
+    assert.equal(await scheme(), "dark");
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.waitForFunction(
+      () => getComputedStyle(document.documentElement).colorScheme === "light",
+    );
+    const toggle = page.getByRole("button", { name: /theme/i });
+    await toggle.focus();
+    await page.keyboard.press("Enter");
+    assert.equal(await scheme(), "dark");
+    await page.getByRole("link", { name: "Read the blog" }).click();
+    await page.waitForURL(/\/en\/blog\/?$/);
+    assert.equal(await scheme(), "dark");
+    await page.reload();
+    assert.equal(await scheme(), "dark");
   } finally {
     await page.close();
   }

@@ -1,0 +1,85 @@
+@font-face {
+  font-family: Inter;
+  src: url("/fonts/inter.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: optional;
+}
+
+@font-face {
+  font-family: Tomorrow;
+  src: url("/fonts/tomorrow.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200;
+  font-display: optional;
+}
+
+:root {
+  color-scheme: light;
+  --paper: #f5f6f8;
+  --ink: #182232;
+  --tx-secondary: #455369;
+  --tx-muted: #526178;
+  --accent: #244fa1;
+  --rule: #cdd4de;
+  --border-control: #778499;
+  --error: #9c343d;
+  --green: #346947;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.045' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  --bg: var(--paper);
+  --tx: var(--ink);
+  --bg-secondary: color-mix(in srgb, var(--ink) 5%, var(--paper));
+  --ui-hover: color-mix(in srgb, var(--accent) 10%, var(--paper));
+  --red: var(--error);
+  --focus: var(--accent);
+  --focus-width: 2px;
+  --focus-offset: 3px;
+  --hairline: 1px;
+  --font-display: Tomorrow, "Helvetica Neue", Arial, sans-serif;
+  --font-body: Inter, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --content-max: 1500px;
+  --gutter: max(1.25rem, 5.5%, (100% - var(--content-max)) / 2);
+  --measure: 65ch;
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --space-section: clamp(4rem, 8vw, 8rem);
+  --control-h: 3rem;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --dur-hover: 150ms;
+  --dur-press: 120ms;
+  --press-scale: 0.985;
+  --press-opacity: 1;
+
+  /* Compatibility for templates still using the previous spacing and type names. */
+  --px: 3px;
+  --cell: 12px;
+  --font-pixel: var(--font-display);
+  --font-serif: var(--font-body);
+}
+
+:root.dark {
+  color-scheme: dark;
+  --paper: #0c1018;
+  --ink: #e0e8f6;
+  --tx-secondary: #a3afc3;
+  --tx-muted: #a3afc3;
+  --accent: #79aaff;
+  --rule: #28303e;
+  --border-control: #667891;
+  --error: #ff9a9e;
+  --green: #8ed3a8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-hover: 0ms;
+    --dur-press: 0ms;
+    --press-scale: 1;
+    --press-opacity: 0.85;
+  }
+}

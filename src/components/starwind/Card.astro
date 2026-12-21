@@ -11,7 +11,7 @@ const { class: className, hover = false, ...rest } = Astro.props;
 
 <div
   class:list={[
-    "overflow-hidden border border-ink text-foreground",
+    "overflow-hidden border border-(--rule) text-foreground",
     hover &&
       "transition-colors duration-(--dur-hover) ease-out hover:bg-bg-secondary",
     className,
