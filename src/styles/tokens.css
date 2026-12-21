@@ -56,9 +56,6 @@
   --press-opacity: 1;
 
   /* Compatibility for templates still using the previous spacing and type names. */
-  --px: 3px;
-  --cell: 12px;
-  --font-pixel: var(--font-display);
   --font-serif: var(--font-body);
 }
 
