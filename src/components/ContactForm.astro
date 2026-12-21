@@ -175,54 +175,72 @@ const t = useTranslations(lang);
 </style>
 
 <script>
-  // @ts-nocheck
   function wireContactForm() {
-    const form = document.getElementById("contact-form");
+    const form = document.querySelector<HTMLFormElement>("form#contact-form");
     if (!form || form.dataset.wired === "1") return;
     form.dataset.wired = "1";
 
     const { required, invalidEmail, tooShort, sending, success, failure } =
-      form.dataset;
-    const fieldset = form.querySelector("fieldset");
-    const submitLabel = form.querySelector("[data-submit-label]");
-    const submittingLabel = form.querySelector("[data-submitting-label]");
-    const status = form.querySelector("[data-status]");
+      form.dataset as Record<
+        | "required"
+        | "invalidEmail"
+        | "tooShort"
+        | "sending"
+        | "success"
+        | "failure",
+        string
+      >;
+    const fieldset = form.querySelector("fieldset")!;
+    const submitLabel = form.querySelector<HTMLElement>("[data-submit-label]")!;
+    const submittingLabel = form.querySelector<HTMLElement>(
+      "[data-submitting-label]",
+    )!;
+    const status = form.querySelector<HTMLElement>("[data-status]")!;
 
-    const subjectField = form.querySelector('[name="subject"]');
+    const subjectField =
+      form.querySelector<HTMLInputElement>('[name="subject"]');
     const presetSubject = new URLSearchParams(location.search).get("subject");
     if (subjectField && presetSubject && !subjectField.value) {
       subjectField.value = presetSubject;
     }
 
     const checks = {
-      name: (v) => (v ? "" : required),
-      email: (v) =>
+      name: (v: string) => (v ? "" : required),
+      email: (v: string) =>
         !v
           ? required
           : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
             ? ""
             : invalidEmail,
-      message: (v) => (!v ? required : v.length < 10 ? tooShort : ""),
+      message: (v: string) => (!v ? required : v.length < 10 ? tooShort : ""),
     };
+    const fieldNames = Object.keys(checks) as (keyof typeof checks)[];
 
-    function setError(name, msg) {
-      form.querySelector(`[data-error-for="${name}"]`).textContent = msg;
+    const setError = (name: keyof typeof checks, msg: string) => {
+      form.querySelector(`[data-error-for="${name}"]`)!.textContent = msg;
       form
         .querySelector(`[name="${name}"]`)
-        .setAttribute("aria-invalid", msg ? "true" : "false");
-    }
+        ?.setAttribute("aria-invalid", msg ? "true" : "false");
+    };
 
-    function setStatus(state, text) {
+    function setStatus(state: string, text: string) {
       status.dataset.state = state;
       status.textContent = text;
     }
 
     // Once a field is flagged, clear the error as soon as it is fixed.
     form.addEventListener("input", (e) => {
-      const name = e.target.name;
-      if (!checks[name] || e.target.getAttribute("aria-invalid") !== "true")
+      const field = e.target;
+      if (
+        !(
+          field instanceof HTMLInputElement ||
+          field instanceof HTMLTextAreaElement
+        ) ||
+        field.getAttribute("aria-invalid") !== "true"
+      )
         return;
-      if (!checks[name](e.target.value.trim())) setError(name, "");
+      const name = fieldNames.find((name) => name === field.name);
+      if (name && !checks[name](field.value.trim())) setError(name, "");
     });
 
     form.addEventListener("submit", async (e) => {
@@ -232,11 +250,13 @@ const t = useTranslations(lang);
       const payload = Object.fromEntries(new FormData(form));
       payload.lang = form.dataset.lang || "es";
 
-      let firstInvalid = null;
-      for (const name of Object.keys(checks)) {
-        const msg = checks[name]((payload[name] || "").trim());
+      let firstInvalid: HTMLElement | null = null;
+      for (const name of fieldNames) {
+        const value = payload[name];
+        const msg = checks[name](typeof value === "string" ? value.trim() : "");
         setError(name, msg);
-        if (msg && !firstInvalid) firstInvalid = form.elements[name];
+        if (msg && !firstInvalid)
+          firstInvalid = form.querySelector<HTMLElement>(`[name="${name}"]`);
       }
       if (firstInvalid) {
         setStatus("", "");
