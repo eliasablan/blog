@@ -269,3 +269,42 @@ test("contact form validates, prevents duplicates, and supports retry in both la
     }
   }
 });
+
+test("Service illustrations respond to pointer hover and respect reduced motion", async () => {
+  const page = await browser.newPage({
+    baseURL,
+    reducedMotion: "no-preference",
+  });
+  try {
+    for (const [path, selector] of [
+      ["/es/", "#services a"],
+      ["/en/services/", "main article"],
+    ]) {
+      await page.goto(path);
+      const entries = page
+        .locator(selector)
+        .filter({ has: page.locator("svg") });
+      assert.equal(await entries.count(), 5);
+      for (const entry of await entries.all()) {
+        const art = entry.locator("svg");
+        assert.equal(await art.getAttribute("aria-hidden"), "true");
+        await art.scrollIntoViewIfNeeded();
+        await page.mouse.move(0, 0);
+        const resting = await art.screenshot({ animations: "disabled" });
+        await art.hover();
+        assert.notDeepEqual(
+          await art.screenshot({ animations: "disabled" }),
+          resting,
+        );
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        assert.deepEqual(
+          await art.screenshot({ animations: "disabled" }),
+          resting,
+        );
+        await page.emulateMedia({ reducedMotion: "no-preference" });
+      }
+    }
+  } finally {
+    await page.close();
+  }
+});
