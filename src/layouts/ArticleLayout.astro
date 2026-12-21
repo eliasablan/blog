@@ -41,7 +41,7 @@ const tags = post.data.tags ?? [];
   description={post.data.description}
   altLangHref={altLangHref}
 >
-  <article class="reading-column">
+  <article class="site-container post">
     <header class="border-b pb-8">
       <div
         class="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm text-tx-secondary"
@@ -64,7 +64,7 @@ const tags = post.data.tags ?? [];
       </h1>
 
       <p
-        class="mt-5 text-[clamp(1.125rem,2vw,1.375rem)] leading-relaxed text-pretty text-tx-secondary"
+        class="mt-5 max-w-(--measure) text-[clamp(1.125rem,2vw,1.375rem)] leading-relaxed text-pretty text-tx-secondary"
       >
         <span transition:name={`post-${key}-description`}
           >{post.data.description}</span
@@ -82,7 +82,7 @@ const tags = post.data.tags ?? [];
       </div>
     </header>
 
-    <div class="article-body mt-8">
+    <div class="article-body mt-8 max-w-(--measure)">
       <Content components={{ table: ArticleTable }} />
     </div>
 
@@ -113,9 +113,7 @@ const tags = post.data.tags ?? [];
 </BaseLayout>
 
 <style>
-  .reading-column {
-    width: min(100% - var(--gutter) * 2, var(--measure));
-    margin-inline: auto;
+  .post {
     padding-block: clamp(2.5rem, 6vw, 6rem) var(--space-section);
     overflow-wrap: anywhere;
   }

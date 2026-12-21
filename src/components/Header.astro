@@ -30,7 +30,10 @@ const links = [
       ea<span>.</span>
     </a>
 
-    <div class="settings">
+    {
+      /* One settings group is visible at each breakpoint to match the tab order. */
+    }
+    <div class="settings settings-mobile">
       <LanguageSwitcher
         lang={lang}
         altUrl={altLangHref}
@@ -41,8 +44,19 @@ const links = [
 
     <nav>
       {links.map(({ href, label }) => <a href={href}>{label}</a>)}
-      <a href={`/${lang}/#contact`} class="contact">{t("nav.contact")}</a>
+      <a href={sectionPath(lang, "contact")} class="contact"
+        >{t("nav.contact")}</a
+      >
     </nav>
+
+    <div class="settings settings-desktop">
+      <LanguageSwitcher
+        lang={lang}
+        altUrl={altLangHref}
+        available={altLangAvailable}
+      />
+      <ThemeToggle lang={lang} />
+    </div>
   </div>
 </header>
 
@@ -91,10 +105,14 @@ const links = [
 
   .settings {
     gap: 0.5rem;
-    margin-inline-start: auto;
+  }
+
+  .settings-mobile {
+    display: none;
   }
 
   nav {
+    margin-inline-start: auto;
     gap: clamp(1rem, 2.5vw, 2.5rem);
     font-size: 0.9375rem;
   }
@@ -128,7 +146,17 @@ const links = [
       font-size: 2rem;
     }
 
+    .settings-mobile {
+      display: flex;
+      margin-inline-start: auto;
+    }
+
+    .settings-desktop {
+      display: none;
+    }
+
     nav {
+      margin-inline-start: 0;
       flex: 1 1 100%;
       flex-wrap: wrap;
       justify-content: space-between;

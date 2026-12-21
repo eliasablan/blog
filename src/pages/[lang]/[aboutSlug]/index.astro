@@ -163,7 +163,7 @@ const labels = {
 ---
 
 <BaseLayout title={copy.title[lang]} description={copy.description[lang]}>
-  <article class="about">
+  <article class="site-container about">
     <header class="about-intro">
       <p class="about-kicker">
         {copy.eyebrow[lang]}
@@ -243,8 +243,6 @@ const labels = {
 
 <style>
   .about {
-    width: min(89%, 900px);
-    margin: 0 auto;
     padding: clamp(4rem, 8vw, 8rem) 0 7rem;
     overflow-wrap: anywhere;
   }
@@ -262,8 +260,11 @@ const labels = {
     font-size: clamp(3rem, 8vw, 6rem);
     line-height: 1.05;
   }
-  .biography {
-    max-width: 68ch;
+  .biography,
+  .timeline li > div,
+  .skills dd,
+  section > p {
+    max-width: var(--measure);
   }
   p {
     line-height: 1.7;
@@ -345,8 +346,6 @@ const labels = {
   }
   @media (max-width: 600px) {
     .about {
-      width: auto;
-      margin: 0 min(5.5vw, 1.25rem);
       padding-top: 3rem;
     }
     .about-kicker {

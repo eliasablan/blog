@@ -1,16 +1,12 @@
 ---
-import type { Lang } from "@/i18n/ui";
 import { coreRing, coreRings, wavePath, waveRows } from "./sceneGeometry";
 
 interface Props {
   scene: "Marea" | "Núcleo";
-  lang: Lang;
 }
 
-const { scene, lang } = Astro.props;
+const { scene } = Astro.props;
 const wave = scene === "Marea";
-const pause = `${lang === "es" ? "Pausar" : "Pause"} ${scene}`;
-const resume = `${lang === "es" ? "Reanudar" : "Resume"} ${scene}`;
 ---
 
 <home-scene class:list={["scene", wave ? "wave" : "core"]}>
@@ -41,12 +37,6 @@ const resume = `${lang === "es" ? "Reanudar" : "Resume"} ${scene}`;
           ))
     }
   </svg>
-  <button
-    type="button"
-    class="button"
-    hidden
-    data-pause={pause}
-    data-resume={resume}></button>
 </home-scene>
 
 <script>
@@ -55,11 +45,9 @@ const resume = `${lang === "es" ? "Reanudar" : "Resume"} ${scene}`;
     dispose?: () => void;
 
     connectedCallback() {
-      const button = this.querySelector("button")!;
       const paths = [...this.querySelectorAll("path")];
       const rings = [...this.querySelectorAll("ellipse")];
       const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-      let userPaused: boolean | undefined;
       let visible = false;
       let frame = 0;
       let previous = 0;
@@ -80,11 +68,7 @@ const resume = `${lang === "es" ? "Reanudar" : "Resume"} ${scene}`;
       }
       function sync() {
         cancelAnimationFrame(frame);
-        const paused = userPaused ?? reduced.matches;
-        button.textContent = paused
-          ? button.dataset.resume!
-          : button.dataset.pause!;
-        if (!paused && visible && !document.hidden) {
+        if (!reduced.matches && visible && !document.hidden) {
           previous = performance.now();
           frame = requestAnimationFrame(tick);
         }
@@ -95,26 +79,10 @@ const resume = `${lang === "es" ? "Reanudar" : "Resume"} ${scene}`;
       });
       const listeners = new AbortController();
       const options = { signal: listeners.signal };
-      button.addEventListener(
-        "click",
-        () => {
-          userPaused = !(userPaused ?? reduced.matches);
-          sync();
-        },
-        options,
-      );
-      reduced.addEventListener(
-        "change",
-        () => {
-          if (userPaused === false) userPaused = undefined;
-          sync();
-        },
-        options,
-      );
+      reduced.addEventListener("change", sync, options);
       document.addEventListener("visibilitychange", sync, options);
       observer.observe(this);
       sync();
-      button.hidden = false;
       this.dispose = () => {
         visible = false;
         observer.disconnect();
@@ -154,19 +122,6 @@ const resume = `${lang === "es" ? "Reanudar" : "Resume"} ${scene}`;
   path:nth-child(9n + 1),
   ellipse:nth-child(12n + 1) {
     stroke: color-mix(in srgb, var(--accent) 25%, var(--ink));
-  }
-  button {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    background: var(--paper);
-    min-height: 2.75rem;
-  }
-  button[hidden] {
-    display: none;
-  }
-  .wave button {
-    right: var(--gutter);
   }
   @media (max-width: 760px) {
     .core {

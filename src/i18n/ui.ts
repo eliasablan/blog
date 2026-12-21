@@ -96,6 +96,8 @@ export const ui = {
     "notFound.home": "Volver al inicio",
     "notFound.blog": "Ver el blog",
 
+    "contact.description":
+      "Contacta a Elías Ablán para hablar de un proyecto o un puesto de trabajo.",
     "contact.form.name": "Nombre",
     "contact.form.email": "Email",
     "contact.form.subject": "Asunto",
@@ -215,6 +217,7 @@ export const ui = {
     "notFound.home": "Back home",
     "notFound.blog": "Read the blog",
 
+    "contact.description": "Contact Elías Ablán about a project or a role.",
     "contact.form.name": "Name",
     "contact.form.email": "Email",
     "contact.form.subject": "Subject",

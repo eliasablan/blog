@@ -220,6 +220,47 @@ test("Spanish Blog stays empty and Topics show the locally published content", a
   }
 });
 
+test("interior pages align with the header and Estatesfront fits on mobile", async () => {
+  const page = await browser.newPage({
+    baseURL,
+    viewport: { width: 1440, height: 900 },
+    reducedMotion: "reduce",
+  });
+  const main = page.getByRole("main");
+  const brand = page.getByRole("banner").getByRole("link", { name: /ea\./ });
+  const projectPath = "/en/projects/estatesfront";
+  try {
+    for (const path of [
+      "/en/projects",
+      projectPath,
+      "/en/services",
+      "/en/blog",
+      "/en/blog/building-autosfront",
+      "/en/about",
+    ]) {
+      assert.equal((await page.goto(path)).status(), 200);
+      const heading = await main
+        .getByRole("heading", { level: 1 })
+        .boundingBox();
+      const logo = await brand.boundingBox();
+      assert(Math.abs(heading.x - logo.x) < 1, path);
+    }
+    await page.goto(projectPath);
+    const cover = main.getByRole("img").first();
+    const desktop = await cover.boundingBox();
+    assert(desktop.width > 1200);
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.evaluate(() => document.fonts.ready);
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+  } finally {
+    await page.close();
+  }
+});
+
 test("project covers load on both listings, on detail pages, and after returning", async () => {
   const page = await browser.newPage({ baseURL, reducedMotion: "reduce" });
   try {
@@ -320,6 +361,40 @@ for (const colorScheme of ["dark", "light"]) {
   });
 }
 
+test("header controls follow the visible tab order on desktop and mobile", async () => {
+  const page = await browser.newPage({ baseURL, reducedMotion: "reduce" });
+  try {
+    const banner = page.getByRole("banner");
+    const brand = banner.getByRole("link", { name: /ea\./ });
+    const settings = [
+      banner.getByRole("link", { name: "Cambiar a español" }),
+      banner.getByRole("button", { name: "Toggle theme" }),
+    ];
+    const links = ["Services", "Projects", "Blog", "About", "Contact"].map(
+      (name) => banner.getByRole("link", { name, exact: true }),
+    );
+    for (const [width, order] of [
+      [1280, [...links, ...settings]],
+      [375, [...settings, ...links]],
+    ]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/en/");
+      await brand.focus();
+      for (const item of order) {
+        await page.keyboard.press("Tab");
+        assert(
+          await item.evaluate((element) => element === document.activeElement),
+        );
+      }
+      const contact = await links.at(-1).boundingBox();
+      const language = await settings[0].boundingBox();
+      assert(width === 1280 ? contact.x < language.x : language.y < contact.y);
+    }
+  } finally {
+    await page.close();
+  }
+});
+
 test("theme follows the system until a choice persists through recovery and reload", async () => {
   const page = await browser.newPage({
     baseURL,
@@ -376,7 +451,7 @@ test("contact form validates, prevents duplicates, and supports retry in both la
           await route.fulfill({ status: 200, json: { ok: true } });
         }
       });
-      await page.goto(`/${lang}/`);
+      await page.goto(lang === "es" ? "/es/contacto/" : "/en/contact/");
       const form = page.locator("#contact-form");
       await form.locator('button[type="submit"]').click();
       assert.equal(
@@ -502,27 +577,47 @@ test("Service entries fit at 320px with enlarged text in both languages", async 
   }
 });
 
-test("the localized footer returns keyboard users to the top", async () => {
+test("the localized footer returns to the top after direct and client navigation", async () => {
   const page = await browser.newPage({
     baseURL,
     viewport: { width: 320, height: 740 },
     reducedMotion: "reduce",
   });
+  const banner = page.getByRole("banner");
   try {
-    for (const [path, name] of [
-      ["/es/sobre-mi/", "Volver arriba"],
-      ["/en/about/", "Back to top"],
+    for (const [home, about, aboutPath, name] of [
+      ["/es/", "Sobre mí", "/es/sobre-mi", "Volver arriba"],
+      ["/en/", "About", "/en/about", "Back to top"],
     ]) {
-      await page.goto(path);
+      await page.goto(home);
+      await page.evaluate(() => {
+        window.footerNavigationMarker = true;
+      });
+
       const topLink = page.getByRole("contentinfo").getByRole("link", { name });
+      await topLink.click();
+      await page.waitForFunction(() => scrollY === 0);
+      assert.equal(new URL(page.url()).pathname, home);
+
+      await banner.getByRole("link", { name: about, exact: true }).click();
+      await page.waitForURL(
+        (url) => url.pathname.replace(/\/$/, "") === aboutPath,
+      );
+      const interior = new URL(page.url()).pathname;
+      assert.notEqual(interior, home);
+      assert.equal(
+        await page.evaluate(() => window.footerNavigationMarker),
+        true,
+      );
+
       await topLink.focus({ timeout: 2000 });
       assert(await page.evaluate(() => scrollY > 0));
       await page.keyboard.press("Enter");
       await page.waitForFunction(() => scrollY === 0);
+      assert.equal(new URL(page.url()).pathname, interior);
       await page.keyboard.press("Tab");
       assert(
-        await page
-          .getByRole("banner")
+        await banner
           .getByRole("link", { name: /ea\./ })
           .evaluate((element) => element.matches(":focus-visible")),
       );
@@ -541,9 +636,23 @@ test("the keyboard can reach the localized contact form below the sticky header"
   });
   const banner = page.getByRole("banner");
   try {
-    for (const [lang, about, contact, name] of [
-      ["es", "/es/sobre-mi/", "Contacto", "Nombre"],
-      ["en", "/en/about/", "Contact", "Name"],
+    for (const [path, about, contact, name, switchLabel, counterpart] of [
+      [
+        "/es/contacto/",
+        "/es/sobre-mi/",
+        "Contacto",
+        "Nombre",
+        "Switch to English",
+        "/en/contact",
+      ],
+      [
+        "/en/contact/",
+        "/en/about/",
+        "Contact",
+        "Name",
+        "Cambiar a español",
+        "/es/contacto",
+      ],
     ]) {
       await page.goto(about);
       const link = banner.getByRole("link", { name: contact, exact: true });
@@ -556,9 +665,15 @@ test("the keyboard can reach the localized contact form below the sticky header"
         await link.evaluate((element) => element.matches(":focus-visible")),
       );
       await page.keyboard.press("Enter");
-      await page.waitForURL(new URL(`/${lang}/#contact`, baseURL).href);
+      await page.waitForURL(
+        (url) => url.pathname.replace(/\/$/, "") === path.slice(0, -1),
+      );
 
-      const heading = page.getByRole("heading", { name: contact, exact: true });
+      const heading = page.getByRole("heading", {
+        name: contact,
+        exact: true,
+        level: 1,
+      });
       await heading.waitFor();
       const headerBottom = await banner.evaluate(
         (element) => element.getBoundingClientRect().bottom,
@@ -571,7 +686,7 @@ test("the keyboard can reach the localized contact form below the sticky header"
       );
 
       const field = page.getByRole("textbox", { name, exact: true });
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 10; i++) {
         await page.keyboard.press("Tab");
         if (
           await field.evaluate((element) => element.matches(":focus-visible"))
@@ -583,6 +698,10 @@ test("the keyboard can reach the localized contact form below the sticky header"
           const rect = element.getBoundingClientRect();
           return element.matches(":focus-visible") && rect.top >= bottom;
         }, headerBottom),
+      );
+      await banner.getByRole("link", { name: switchLabel }).click();
+      await page.waitForURL(
+        (url) => url.pathname.replace(/\/$/, "") === counterpart,
       );
     }
   } finally {
@@ -619,64 +738,35 @@ test("the language switch opens the matching project and exposes a missing trans
   }
 });
 
-test("Home scene controls support independent keyboard playback and live reduced motion", async () => {
+test("Home scenes respect live reduced motion without playback controls", async () => {
   const page = await browser.newPage({ baseURL, reducedMotion: "reduce" });
   try {
-    await page.goto("/es/");
-    const resumeWave = page.getByRole("button", { name: "Reanudar Marea" });
-    const resumeCore = page.getByRole("button", { name: "Reanudar Núcleo" });
-    await resumeWave.waitFor({ timeout: 3000 });
-    assert(await resumeCore.isVisible());
-    await resumeWave.focus();
-    await page.keyboard.press("Space");
-    const pauseWave = page.getByRole("button", { name: "Pausar Marea" });
-    assert(await pauseWave.isVisible());
-    assert(await resumeCore.isVisible());
-    await page.keyboard.press("Enter");
-    assert(await resumeWave.isVisible());
-    await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.getByRole("button", { name: "Pausar Núcleo" }).waitFor();
-    assert(
-      await resumeWave.isVisible(),
-      "explicit pause survives preference changes",
-    );
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await resumeCore.waitFor();
-  } finally {
-    await page.close();
-  }
-});
-
-test("Home artwork holds its frame when paused and survives a client navigation", async () => {
-  const page = await browser.newPage({
-    baseURL,
-    reducedMotion: "no-preference",
-  });
-  try {
-    await page.goto("/en/");
-    const pause = page.getByRole("button", { name: "Pause Marea" });
-    await pause.click();
-    const artwork = page.locator("main section").first().locator("svg path");
-    const shape = () =>
-      artwork.evaluateAll((paths) =>
-        paths.map((path) => path.getAttribute("d")).join(""),
-      );
-    const frame = await shape();
-    await page.waitForTimeout(150);
-    assert.equal(await shape(), frame, "paused drawing should hold still");
-    await page.getByRole("button", { name: "Resume Marea" }).click();
-    await page.waitForFunction(
-      (pausedFrame) =>
-        [...document.querySelectorAll("main section:first-child svg path")]
-          .map((path) => path.getAttribute("d"))
-          .join("") !== pausedFrame,
-      frame,
-    );
-    await page.getByRole("link", { name: "See the projects" }).click();
-    await page.waitForURL(/\/en\/projects\/?$/);
-    await page.goBack();
-    await pause.click();
-    await page.getByRole("button", { name: "Resume Marea" }).waitFor();
+    for (const locale of ["es", "en"]) {
+      await page.goto(`/${locale}/`);
+      assert.equal(await page.locator("home-scene button").count(), 0);
+      for (const [selector, attribute] of [
+        ["home-scene.wave path", "d"],
+        ["home-scene.core ellipse", "transform"],
+      ]) {
+        const artwork = page.locator(selector).first();
+        await artwork.scrollIntoViewIfNeeded();
+        const shape = () => artwork.getAttribute(attribute);
+        const still = await shape();
+        await page.waitForTimeout(150);
+        assert.equal(await shape(), still);
+        await page.emulateMedia({ reducedMotion: "no-preference" });
+        await page.waitForFunction(
+          ({ selector, attribute, frame }) =>
+            document.querySelector(selector)?.getAttribute(attribute) !== frame,
+          { selector, attribute, frame: still },
+        );
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.waitForTimeout(100);
+        const stopped = await shape();
+        await page.waitForTimeout(150);
+        assert.equal(await shape(), stopped);
+      }
+    }
   } finally {
     await page.close();
   }

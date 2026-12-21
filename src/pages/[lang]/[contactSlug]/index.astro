@@ -1,0 +1,22 @@
+---
+import ContactSection from "@/components/home/ContactSection.astro";
+import { sectionSlugs } from "@/i18n/routes";
+import { useTranslations, type Lang } from "@/i18n/utils";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+
+export function getStaticPaths() {
+  return (["en", "es"] as const).map((lang) => ({
+    params: { lang, contactSlug: sectionSlugs[lang].contact },
+  }));
+}
+
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+---
+
+<BaseLayout
+  title={`${t("nav.contact")} — Elías Ablán`}
+  description={t("contact.description")}
+>
+  <ContactSection lang={lang} standalone />
+</BaseLayout>

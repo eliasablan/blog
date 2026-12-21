@@ -30,10 +30,11 @@ const links = [
     </div>
     <div class="footer-meta">
       <p>© {year} Elias Ablan · Caracas, Venezuela</p>
-      <Link href="#top">
-        {t("footer.backToTop")}
-        <span aria-hidden="true">↑</span>
-      </Link>
+      <a class="link" href="#top" data-astro-reload>
+        <span
+          >{t("footer.backToTop")}<span aria-hidden="true">&nbsp;↑</span></span
+        >
+      </a>
     </div>
   </div>
   <div class="avila" aria-hidden="true"></div>
