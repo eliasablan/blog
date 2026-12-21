@@ -19,6 +19,12 @@ for each name: `RESEND_API_KEY`, `RESEND_FROM`, and `CONTACT_TO_EMAIL`. See
 The domain must be an active zone in the same Cloudflare account. The custom
 domain in `wrangler.jsonc` lets Cloudflare manage its DNS record and certificate.
 
+After CI passes on a branch push, GitHub Actions publishes a Cloudflare Worker
+Preview. Pushes to `main` deploy to `https://eablan.dev`. GitHub Deployments
+links to the deployed site for each run. Set `CLOUDFLARE_API_TOKEN` as a GitHub
+Actions secret and `CLOUDFLARE_ACCOUNT_ID` as an Actions variable. Previews use
+the repository configuration and omit the production mail secrets.
+
 ## Local checks
 
 Run `pnpm format:check`, `pnpm astro check`, and `pnpm test` for formatting,
