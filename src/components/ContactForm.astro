@@ -129,14 +129,12 @@ const t = useTranslations(lang);
     color: var(--tx-muted);
   }
 
-  /* Error text: red pulled toward the ink so it reads ≥ 4.5:1 at 12px in
-     both modes; the field border carries the raw --red. The slot is
-     reserved so an error never pushes the form down. */
+  /* Reserve space for field feedback. */
   .error {
     min-height: 24px;
     margin: -4px 0 0;
-    font-family: var(--font-mono);
-    font-size: 12px;
+    font-family: var(--font-sans);
+    font-size: 14px;
     line-height: 20px;
     color: var(--error);
   }
@@ -152,37 +150,17 @@ const t = useTranslations(lang);
     color: var(--tx);
     text-wrap: pretty;
   }
-  /* One dither cell as the state marker: cycles through the ramp while
-     sending, solid green on success, solid red on error. */
   .status:not(:empty)::before {
     content: "";
     flex: none;
-    width: var(--cell);
-    height: var(--cell);
-    margin-top: 6px;
-    background: var(--ink);
-  }
-  .status[data-state="sending"]::before {
-    -webkit-mask: var(--dith-ramp) 0 0 / calc(var(--cell) * 4) var(--cell);
-    mask: var(--dith-ramp) 0 0 / calc(var(--cell) * 4) var(--cell);
-    animation: ramp 640ms steps(4, jump-none) infinite alternate;
-  }
-  .status[data-state="success"]::before {
-    background: var(--green);
+    width: 8px;
+    height: 8px;
+    margin-top: 8px;
+    border-radius: 50%;
+    background: var(--accent);
   }
   .status[data-state="error"]::before {
-    background: var(--red);
-  }
-  @keyframes ramp {
-    to {
-      -webkit-mask-position: calc(var(--cell) * -3) 0;
-      mask-position: calc(var(--cell) * -3) 0;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .status[data-state="sending"]::before {
-      animation: none;
-    }
+    background: var(--error);
   }
 </style>
 
