@@ -1,190 +1,145 @@
 ---
+import { Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
 import type { Lang } from "@/i18n/ui";
 import { splitEntryId, useTranslations } from "@/i18n/utils";
 import { sectionPath } from "@/i18n/routes";
 import { tagLabels, tagPath } from "@/i18n/tags";
 import { kindLabelsSingular } from "@/i18n/kinds";
-import Button from "@/components/starwind/Button.astro";
-import Card from "@/components/starwind/Card.astro";
+import Link from "@/components/Link.astro";
 
 interface Props {
   project: CollectionEntry<"portfolio">;
   lang: Lang;
-  /** "row" spans the column (lists); "tile" is one cell of a grid. */
-  form?: "row" | "tile";
 }
 
-const { project, lang, form = "row" } = Astro.props;
+const { project, lang } = Astro.props;
 const t = useTranslations(lang);
 const { slug } = splitEntryId(project.id);
 const href = `${sectionPath(lang, "projects")}/${slug}`;
-const key = project.data.translationKey;
-const { kind, demo, repo, tags } = project.data;
-const tile = form === "tile";
+const {
+  translationKey,
+  kind,
+  year,
+  title,
+  description,
+  cover,
+  coverAlt,
+  tags,
+  demo,
+  repo,
+} = project.data;
 ---
 
-<Card class="pcard relative flex h-full flex-col">
-  <div
-    class="pcard-head dith-bar h-[calc(var(--cell)*2)] gap-3 pl-3 font-mono text-[11px] font-bold tracking-[0.08em] whitespace-nowrap uppercase [--dith-w:calc(var(--px)*12)]"
-  >
-    <span>
-      <span class="font-normal opacity-70" aria-hidden="true">//</span>
-      {kindLabelsSingular[kind][lang]}
-    </span>
-    <span class="ml-auto font-normal" transition:name={`project-${key}-year`}>
-      {project.data.year}
-    </span>
-    <span class="dith" aria-hidden="true"></span>
-  </div>
+<article
+  class="project-row relative grid items-start gap-x-8 gap-y-4 border-t py-6 sm:grid-cols-[minmax(9rem,26%)_minmax(0,1fr)] sm:py-7"
+>
+  <Image
+    src={cover}
+    alt={coverAlt ?? title}
+    widths={[320, 480, 720]}
+    sizes="(max-width: 639px) calc(100vw - 2.5rem), (max-width: 1685px) 24vw, 390px"
+    class="aspect-video w-full rounded-sm border object-cover object-top"
+  />
 
-  <div
-    class:list={[
-      "flex flex-1 gap-4 p-4",
-      tile
-        ? "flex-col"
-        : "flex-row items-start gap-6 max-[600px]:flex-col max-[600px]:gap-4",
-    ]}
-  >
-    <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+  <div class="min-w-0">
+    <p
+      class="m-0 flex flex-wrap items-baseline gap-x-3 text-sm text-tx-secondary"
+    >
+      <span>{kindLabelsSingular[kind][lang]}</span>
+      <time
+        datetime={String(year)}
+        transition:name={`project-${translationKey}-year`}>{year}</time
+      >
+    </p>
+    <h3
+      class="display-heading mt-1 text-[clamp(1.5rem,3vw,2.5rem)] [overflow-wrap:anywhere]"
+    >
       <a
         href={href}
-        class:list={[
-          "pcard-link font-serif leading-tight font-semibold text-foreground no-underline decoration-foreground/40 underline-offset-4",
-          tile ? "text-[19px]" : "text-[22px] tracking-[-0.008em]",
-        ]}
+        class="project-link flex items-baseline justify-between gap-4 text-foreground decoration-primary"
       >
-        <span transition:name={`project-${key}-title`}
-          >{project.data.title}</span
-        >
+        <span transition:name={`project-${translationKey}-title`}>{title}</span>
+        <span aria-hidden="true" class="shrink-0 text-2xl text-primary">↗</span>
       </a>
-      <p class="m-0 max-w-[56ch] text-base leading-normal text-tx-secondary">
-        <span transition:name={`project-${key}-description`}
-          >{project.data.description}</span
-        >
-      </p>
-      {
-        tags.length > 0 && (
-          <ul class="m-0 mt-1 flex list-none flex-wrap gap-2 p-0">
-            {tags.map((tag) => (
-              <li>
-                <Button
-                  href={tagPath(lang, tag)}
-                  variant="outline"
-                  size="sm"
-                  class="relative z-2"
-                >
-                  {tagLabels[tag][lang]}
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )
-      }
-    </div>
-
+    </h3>
+    <p
+      class="mt-2 max-w-[60ch] text-base leading-relaxed text-pretty text-tx-secondary"
+    >
+      <span transition:name={`project-${translationKey}-description`}
+        >{description}</span
+      >
+    </p>
     {
-      (demo || repo) && (
-        <div
-          class:list={[
-            "flex gap-2",
-            tile ? "mt-auto pt-1" : "flex-col max-[600px]:flex-row",
-          ]}
-        >
+      (tags.length > 0 || demo || repo) && (
+        <ul class="mt-2 flex list-none flex-wrap gap-x-4 p-0">
+          {tags.map((tag) => (
+            <li>
+              <Link href={tagPath(lang, tag)} class="secondary-link">
+                {tagLabels[tag][lang]}
+              </Link>
+            </li>
+          ))}
           {demo && (
-            <Button
-              href={demo}
-              variant="outline"
-              size="sm"
-              class="relative z-2 gap-1.5"
-            >
-              <svg
-                viewBox="0 0 16 16"
-                aria-hidden="true"
-                class="block h-3 w-3 fill-none stroke-current stroke-[1.5]"
-              >
-                <path
-                  d="M5 11L11 5M11 5H6.5M11 5V9.5"
-                  stroke-linecap="square"
-                />
-              </svg>
-              {t("projects.demo.short")}
-            </Button>
+            <li>
+              <Link href={demo} class="secondary-link">
+                {t("projects.demo.short")}
+              </Link>
+            </li>
           )}
           {repo && (
-            <Button
-              href={repo}
-              variant="outline"
-              size="sm"
-              class="relative z-2 gap-1.5"
-            >
-              <svg
-                viewBox="0 0 16 16"
-                aria-hidden="true"
-                class="block h-3 w-3 fill-none stroke-current stroke-[1.5]"
-              >
-                <path
-                  d="M5.5 5L2.5 8L5.5 11M10.5 5L13.5 8L10.5 11M9.5 4L6.5 12"
-                  stroke-linecap="square"
-                />
-              </svg>
-              {t("projects.repo.short")}
-            </Button>
+            <li>
+              <Link href={repo} class="secondary-link">
+                {t("projects.repo.short")}
+              </Link>
+            </li>
           )}
-        </div>
+        </ul>
       )
     }
   </div>
-</Card>
+</article>
 
 <style>
-  /* The whole card opens the Project: the title link stretches over it,
-     and the tag and demo/repo links sit above that layer. The layer needs a
-     z-index: the description and year carry a view-transition-name, which
-     makes them stacking contexts that would paint over it. */
-  .pcard {
-    transition:
-      background-color var(--dur-hover) ease-out,
-      opacity var(--dur-press) var(--ease-out),
-      transform var(--dur-press) var(--ease-out);
+  .project-link {
+    text-decoration: none;
   }
-  .pcard-link::after {
+
+  .project-link::after {
     content: "";
     position: absolute;
     inset: 0;
     z-index: 1;
   }
 
-  /* One ring, on the card, when the title link has keyboard focus. */
-  .pcard-link:focus-visible {
+  .secondary-link {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    min-height: 2rem;
+    align-items: center;
+  }
+
+  .project-link:focus-visible {
     outline: none;
-    text-decoration-line: underline;
-  }
-  .pcard:has(.pcard-link:focus-visible) {
-    outline: 2px solid var(--ink);
-    outline-offset: 3px;
   }
 
-  /* Press: a third of the shared press scale, a whole card at 0.97 jumps.
-     Only the title link presses the card; tags and buttons press themselves.
-     Reduced motion sets --press-scale to 1, so this becomes a dim. */
-  .pcard:has(.pcard-link:active) {
-    transform: scale(calc(1 - (1 - var(--press-scale)) / 3));
-    opacity: var(--press-opacity);
+  .project-row:has(.project-link:focus-visible) {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
   }
 
-  /* Hover over the card (not its tag or demo/repo links): it tints like a
-     Card with hover, the header ink advances one cell into the ramp, as
-     every dith-bar link does, and the title underlines. */
+  .project-link:focus-visible > :first-child {
+    text-decoration: underline;
+    text-decoration-thickness: var(--hairline);
+    text-underline-offset: 0.15em;
+  }
+
   @media (hover: hover) and (pointer: fine) {
-    .pcard:has(.pcard-link:hover) {
-      background-color: var(--bg-secondary);
-    }
-    .pcard:has(.pcard-link:hover) .pcard-head {
-      background-size: calc(100% - var(--dith-w) + var(--cell)) 100%;
-    }
-    .pcard:has(.pcard-link:hover) .pcard-link {
-      text-decoration-line: underline;
+    .project-link:hover > :first-child {
+      text-decoration: underline;
+      text-decoration-thickness: var(--hairline);
+      text-underline-offset: 0.15em;
     }
   }
 </style>
