@@ -333,3 +333,31 @@ test("Service illustrations respond to pointer hover and respect reduced motion"
     await page.close();
   }
 });
+
+test("Home scene controls support independent keyboard playback and live reduced motion", async () => {
+  const page = await browser.newPage({ baseURL, reducedMotion: "reduce" });
+  try {
+    await page.goto("/es/");
+    const resumeWave = page.getByRole("button", { name: "Reanudar Marea" });
+    const resumeCore = page.getByRole("button", { name: "Reanudar Núcleo" });
+    await resumeWave.waitFor({ timeout: 3000 });
+    assert(await resumeCore.isVisible());
+    await resumeWave.focus();
+    await page.keyboard.press("Space");
+    const pauseWave = page.getByRole("button", { name: "Pausar Marea" });
+    assert(await pauseWave.isVisible());
+    assert(await resumeCore.isVisible());
+    await page.keyboard.press("Enter");
+    assert(await resumeWave.isVisible());
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.getByRole("button", { name: "Pausar Núcleo" }).waitFor();
+    assert(
+      await resumeWave.isVisible(),
+      "explicit pause survives preference changes",
+    );
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await resumeCore.waitFor();
+  } finally {
+    await page.close();
+  }
+});
