@@ -15,8 +15,11 @@ const t = useTranslations(lang);
 const href = sectionPath(lang, "services");
 ---
 
-<section id="services" class="mx-(--gutter) my-(--space-section)">
-  <h2 class="m-0 font-display text-4xl font-extralight">
+<section
+  id="services"
+  class="mx-(--gutter) my-(--space-section) [overflow-wrap:anywhere]"
+>
+  <h2 class="m-0 font-display text-[min(2.25rem,17vw)] font-extralight">
     {t("home.services.title")}
   </h2>
   <p class="mt-4 mb-8 text-lg text-tx-secondary">{t("home.services.intro")}</p>
@@ -25,10 +28,10 @@ const href = sectionPath(lang, "services");
       serviceSlugs.map((slug) => (
         <a
           href={href}
-          class="service-entry grid items-center gap-4 border-t py-5 text-foreground no-underline max-md:grid-cols-[24%_1fr] md:content-start md:p-5"
+          class="service-entry grid items-center gap-4 border-t py-5 text-foreground no-underline max-md:grid-cols-[24%_minmax(0,1fr)] md:content-start md:p-5"
         >
           <ServiceIllustration slug={slug} />
-          <span>
+          <span class="min-w-0">
             <span class="block text-xl leading-tight">
               {services[slug].title[lang]}
             </span>

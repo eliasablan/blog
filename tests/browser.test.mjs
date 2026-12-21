@@ -334,6 +334,36 @@ test("Service illustrations respond to pointer hover and respect reduced motion"
   }
 });
 
+test("Service entries fit at 320px with enlarged text in both languages", async () => {
+  const page = await browser.newPage({
+    baseURL,
+    viewport: { width: 320, height: 900 },
+    reducedMotion: "reduce",
+  });
+  try {
+    for (const [path, selector] of [
+      ["/es/", "#services"],
+      ["/en/", "#services"],
+      ["/es/servicios/", "main"],
+      ["/en/services/", "main"],
+    ]) {
+      await page.goto(path);
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = "200%";
+        return document.fonts.ready;
+      });
+      assert(
+        await page.locator(selector).evaluate((element) => {
+          return element.scrollWidth <= element.clientWidth + 1;
+        }),
+        path,
+      );
+    }
+  } finally {
+    await page.close();
+  }
+});
+
 test("the localized footer returns keyboard users to the top", async () => {
   const page = await browser.newPage({
     baseURL,

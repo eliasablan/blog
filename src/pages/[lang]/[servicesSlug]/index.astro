@@ -28,10 +28,10 @@ const linkClass =
   title={`${t("services.title")} — Elías Ablán`}
   description={t("services.description")}
 >
-  <div class="mx-(--gutter) py-(--space-section)">
+  <div class="mx-(--gutter) py-(--space-section) [overflow-wrap:anywhere]">
     <header>
       <h1
-        class="m-0 font-display text-[clamp(3rem,7vw,7rem)] leading-tight font-extralight"
+        class="m-0 font-display text-[min(clamp(3rem,7vw,7rem),17vw)] leading-tight font-extralight"
       >
         {t("services.title")}
       </h1>
@@ -56,7 +56,7 @@ const linkClass =
               <div class="flex items-start md:justify-center">
                 <ServiceIllustration slug={slug} />
               </div>
-              <div class="max-w-(--measure)">
+              <div class="max-w-(--measure) min-w-0">
                 <h2 class="mt-0 mb-4 font-display text-3xl leading-tight font-extralight">
                   {s.title[lang]}
                 </h2>
