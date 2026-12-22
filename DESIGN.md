@@ -105,9 +105,10 @@ Ver §5.2.1.
 
 - Sticky, `z-50`, fondo `--bg` + `.grain`, borde inferior `1px dotted
 var(--ink)`. Padding `16px`; los controles miden `48px` (4 celdas).
-  Por debajo de `sm`, al bajar se oculta la fila del sello y los
-  controles. La navegación sigue fija y la fila superior reaparece al
-  subir o al entrar al encabezado con el teclado.
+  Por debajo de `sm`, la fila del sello y los controles sigue el
+  desplazamiento en ambos sentidos, hasta dejar fija la navegación al
+  bajar. El foco de teclado revela la fila completa. Con movimiento
+  reducido, el encabezado completo permanece fijo.
 - **Brand:** sello rojo Flexoki con las iniciales EA en Pixelify 22px en móvil y
   solo el nombre en Pixelify 15px desde `sm`. En modo ancho, el texto
   animado se superpone a una copia invisible del nombre que fija el ancho

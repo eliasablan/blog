@@ -87,19 +87,9 @@ const links = [
 </header>
 
 <style>
-  @media (width < 40rem) {
-    header {
-      transition: transform 160ms var(--ease-out);
-    }
-
-    header[data-upper-hidden]:not(:has(:focus-visible)) {
-      transform: translateY(calc(-1 * var(--upper-row-offset)));
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    header {
-      transition: none;
+  @media (width < 40rem) and (prefers-reduced-motion: no-preference) {
+    header:not(:has(:focus-visible)) {
+      translate: 0 var(--header-scroll-translate, 0px);
     }
   }
 </style>
@@ -166,46 +156,55 @@ const links = [
   wireBrandScramble();
   document.addEventListener("astro:page-load", wireBrandScramble);
 
-  const narrowHeader = window.matchMedia("(width < 40rem)");
+  const scrollHeader = window.matchMedia(
+    "(width < 40rem) and (prefers-reduced-motion: no-preference)",
+  );
   let siteHeader: HTMLElement | null;
+  let headerNav: HTMLElement | null;
   let lastScrollY = 0;
+  let hiddenPixels = 0;
 
   function resetHeaderScroll() {
     siteHeader = document.querySelector<HTMLElement>("[data-site-header]");
-    siteHeader?.removeAttribute("data-upper-hidden");
+    headerNav = siteHeader?.querySelector("nav") ?? null;
+    siteHeader?.style.removeProperty("--header-scroll-translate");
+    hiddenPixels = 0;
     lastScrollY = Math.max(0, window.scrollY);
   }
 
   function updateHeaderOnScroll() {
-    if (!siteHeader || !narrowHeader.matches) return;
+    if (!siteHeader || !headerNav || !scrollHeader.matches) return;
 
-    const scrollY = Math.max(0, window.scrollY);
-    if (scrollY > document.documentElement.scrollHeight - window.innerHeight)
-      return;
-
-    const delta = scrollY - lastScrollY;
-    if (scrollY > 0 && Math.abs(delta) < 6) return;
+    const scrollY = Math.max(
+      0,
+      Math.min(
+        window.scrollY,
+        document.documentElement.scrollHeight - window.innerHeight,
+      ),
+    );
+    const scrollDelta = scrollY - lastScrollY;
     lastScrollY = scrollY;
 
-    if (scrollY === 0 || delta < 0) {
-      siteHeader.removeAttribute("data-upper-hidden");
-      return;
-    }
-    if (siteHeader.hasAttribute("data-upper-hidden")) return;
-
-    const nav = siteHeader.querySelector("nav");
-    if (!nav || scrollY < nav.offsetTop) return;
-
     const padding = parseFloat(getComputedStyle(siteHeader).paddingTop);
+    const maxHidden = headerNav.offsetTop - padding;
+    const nextHidden = siteHeader.matches(":has(:focus-visible)")
+      ? 0
+      : Math.max(0, Math.min(maxHidden, scrollY, hiddenPixels + scrollDelta));
+    if (nextHidden === hiddenPixels) return;
+
+    hiddenPixels = nextHidden;
     siteHeader.style.setProperty(
-      "--upper-row-offset",
-      `${nav.offsetTop - padding}px`,
+      "--header-scroll-translate",
+      `${-hiddenPixels}px`,
     );
-    siteHeader.setAttribute("data-upper-hidden", "");
   }
 
   resetHeaderScroll();
   document.addEventListener("astro:page-load", resetHeaderScroll);
-  narrowHeader.addEventListener("change", resetHeaderScroll);
+  document.addEventListener("focusin", (event) => {
+    if (event.target instanceof Node && siteHeader?.contains(event.target))
+      updateHeaderOnScroll();
+  });
+  scrollHeader.addEventListener("change", resetHeaderScroll);
   window.addEventListener("scroll", updateHeaderOnScroll, { passive: true });
 </script>

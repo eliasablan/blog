@@ -127,11 +127,11 @@ test("the header home link only scrambles in wide mode and keeps its width", asy
   }
 });
 
-test("the mobile header keeps navigation visible while its upper row follows scroll direction", async () => {
+test("the mobile header follows scroll distance and keeps navigation visible", async () => {
   const page = await browser.newPage({
     baseURL,
     viewport: { width: 375, height: 900 },
-    reducedMotion: "reduce",
+    reducedMotion: "no-preference",
   });
   try {
     assert.equal((await page.goto("/es/")).status(), 200);
@@ -150,13 +150,31 @@ test("the mobile header keeps navigation visible while its upper row follows scr
         };
       }, top);
 
+    const start = await scrollHeader(0);
+    assert.equal((await scrollHeader(8)).nav, start.nav - 8);
+    assert.equal((await scrollHeader(5)).nav, start.nav - 5);
+
     const down = await scrollHeader(480);
     assert(down.upper <= 0);
     assert(down.nav >= 0);
     assert(down.nav < 24);
-    const up = await scrollHeader(380);
-    assert(up.upper > 0);
-    assert(up.nav > down.nav);
+    assert.equal((await scrollHeader(475)).nav, down.nav + 5);
+    assert.equal((await scrollHeader(480)).nav, down.nav);
+    assert.deepEqual(await scrollHeader(0), start);
+
+    await scrollHeader(480);
+    const brand = header.locator("[data-brand-link]");
+    await page.keyboard.press("Tab");
+    await brand.focus();
+    assert(
+      await brand.evaluate((element) => element.matches(":focus-visible")),
+    );
+    assert.equal((await scrollHeader(480)).nav, start.nav);
+
+    await brand.blur();
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    assert.deepEqual(await scrollHeader(600), start);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.setViewportSize({ width: 1280, height: 900 });
     assert((await scrollHeader(480)).upper > 0);
   } finally {
