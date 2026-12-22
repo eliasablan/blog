@@ -105,11 +105,14 @@ Ver §5.2.1.
 
 - Sticky, `z-50`, fondo `--bg` + `.grain`, borde inferior `1px dotted
 var(--ink)`. Padding `16px`; los controles miden `48px` (4 celdas).
-- **Brand:** `.boxhead` con monograma EA de píxeles y el nombre en Pixelify
-  15px. En móvil se muestra solo el monograma. El favicon usa el mismo EA
-  con un píxel rojo sobre papel Flexoki. El nombre conserva el efecto scramble al hover;
-  una copia invisible fija el ancho de la caja. El efecto requiere
-  puntero fino y movimiento normal.
+  Por debajo de `sm`, al bajar se oculta la fila del sello y los
+  controles. La navegación sigue fija y la fila superior reaparece al
+  subir o al entrar al encabezado con el teclado.
+- **Brand:** sello rojo Flexoki con las iniciales EA en Pixelify 22px en móvil y
+  solo el nombre en Pixelify 15px desde `sm`. En modo ancho, el texto
+  animado se superpone a una copia invisible del nombre que fija el ancho
+  del botón. El scramble al hover requiere puntero fino y movimiento
+  normal. El favicon usa el mismo EA con un píxel rojo sobre papel Flexoki.
 - **Nav:** Space Mono 12px uppercase con prefijo `//` en `tx-muted`;
   hover → subrayado punteado con puntero fino. Bajo `lg` baja a su propia
   fila. Cada etiqueta permanece entera cuando la fila envuelve.

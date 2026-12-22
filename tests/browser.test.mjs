@@ -55,6 +55,115 @@ test("mobile About pages fit the viewport and name the language switcher", async
   }
 });
 
+test("the header home link only scrambles in wide mode and keeps its width", async () => {
+  const page = await browser.newPage({
+    baseURL,
+    viewport: { width: 375, height: 900 },
+    reducedMotion: "no-preference",
+  });
+  try {
+    assert.equal((await page.goto("/es/")).status(), 200);
+    await page.evaluate(() => document.fonts.ready);
+    const home = page.locator("[data-brand-link]");
+    const name = home.locator("[data-brand-scramble]");
+    const monogram = home.locator("[data-brand-monogram]");
+
+    assert(await monogram.isVisible());
+    assert.equal((await monogram.textContent()).trim(), "EA");
+    assert(
+      await monogram.evaluate((element) =>
+        getComputedStyle(element).fontFamily.toLowerCase().includes("pixelify"),
+      ),
+    );
+    assert(!(await name.isVisible()));
+    assert.equal(await home.getAttribute("href"), "/es/");
+    assert(
+      await home.evaluate(async (link) => {
+        const label = link.querySelector("[data-brand-scramble]");
+        const original = label.textContent.trim();
+        link.dispatchEvent(new MouseEvent("mouseenter"));
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        return label.textContent.trim() === original;
+      }),
+    );
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    assert(await name.isVisible());
+    assert(!(await monogram.isVisible()));
+
+    const result = await home.evaluate((link) => {
+      const label = link.querySelector("[data-brand-scramble]");
+      const original = label.textContent.trim();
+      const width = link.getBoundingClientRect().width;
+      const frames = [];
+      return new Promise((resolve, reject) => {
+        const deadline = setTimeout(() => {
+          observer.disconnect();
+          reject(new Error("The scramble did not finish"));
+        }, 3000);
+        const observer = new MutationObserver(() => {
+          const text = label.textContent.trim();
+          if (text !== original)
+            frames.push(link.getBoundingClientRect().width);
+          if (text === original && frames.length) {
+            clearTimeout(deadline);
+            observer.disconnect();
+            resolve({
+              width,
+              frames,
+              finalWidth: link.getBoundingClientRect().width,
+            });
+          }
+        });
+        observer.observe(label, { childList: true });
+        link.dispatchEvent(new MouseEvent("mouseenter"));
+      });
+    });
+    assert(result.frames.length > 1);
+    assert(result.frames.every((width) => width === result.width));
+    assert.equal(result.finalWidth, result.width);
+  } finally {
+    await page.close();
+  }
+});
+
+test("the mobile header keeps navigation visible while its upper row follows scroll direction", async () => {
+  const page = await browser.newPage({
+    baseURL,
+    viewport: { width: 375, height: 900 },
+    reducedMotion: "reduce",
+  });
+  try {
+    assert.equal((await page.goto("/es/")).status(), 200);
+    const header = page.locator("[data-site-header]");
+    const scrollHeader = (top) =>
+      header.evaluate(async (element, top) => {
+        window.scrollTo({ top, behavior: "instant" });
+        await new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        );
+        return {
+          upper: element
+            .querySelector("[data-brand-link]")
+            .getBoundingClientRect().bottom,
+          nav: element.querySelector("nav").getBoundingClientRect().top,
+        };
+      }, top);
+
+    const down = await scrollHeader(480);
+    assert(down.upper <= 0);
+    assert(down.nav >= 0);
+    assert(down.nav < 24);
+    const up = await scrollHeader(380);
+    assert(up.upper > 0);
+    assert(up.nav > down.nav);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    assert((await scrollHeader(480)).upper > 0);
+  } finally {
+    await page.close();
+  }
+});
+
 test("a keyboard-focused Topic keeps a visible outline under the pointer", async () => {
   const page = await browser.newPage({
     baseURL,
