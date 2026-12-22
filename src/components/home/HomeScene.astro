@@ -119,10 +119,6 @@ const wave = scene === "Marea";
     stroke-dasharray: 0.01 5;
     stroke-linecap: round;
   }
-  path:nth-child(9n + 1),
-  ellipse:nth-child(12n + 1) {
-    stroke: color-mix(in srgb, var(--accent) 25%, var(--ink));
-  }
   @media (max-width: 760px) {
     .core {
       height: clamp(240px, 72vw, 330px);

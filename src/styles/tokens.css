@@ -16,20 +16,20 @@
 
 :root {
   color-scheme: light;
-  --paper: #f5f6f8;
-  --ink: #182232;
-  --tx-secondary: #455369;
-  --tx-muted: #526178;
-  --accent: #244fa1;
-  --rule: #cdd4de;
-  --border-control: #778499;
-  --error: #9c343d;
-  --green: #346947;
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.045' filter='url(%23n)'/%3E%3C/svg%3E");
+  --paper: #f7faf6;
+  --ink: #100f0f;
+  --tx-secondary: #575653;
+  --tx-muted: #575653;
+  --accent: #af3029;
+  --rule: #a3a59d;
+  --border-control: #6f6e69;
+  --error: #af3029;
+  --green: #536907;
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .352 -.048'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
 
   --bg: var(--paper);
   --tx: var(--ink);
-  --bg-secondary: color-mix(in srgb, var(--ink) 5%, var(--paper));
+  --bg-secondary: #ebf1ec;
   --ui-hover: color-mix(in srgb, var(--accent) 10%, var(--paper));
   --red: var(--error);
   --focus: var(--accent);
@@ -61,15 +61,17 @@
 
 :root.dark {
   color-scheme: dark;
-  --paper: #0c1018;
-  --ink: #e0e8f6;
-  --tx-secondary: #a3afc3;
-  --tx-muted: #a3afc3;
-  --accent: #79aaff;
-  --rule: #28303e;
-  --border-control: #667891;
-  --error: #ff9a9e;
-  --green: #8ed3a8;
+  --paper: #0c0d0e;
+  --ink: #e4e6eb;
+  --tx-secondary: #c1c6cf;
+  --tx-muted: #a7afbd;
+  --accent: #f89a8a;
+  --rule: color-mix(in srgb, var(--ink) 18%, var(--paper));
+  --border-control: #8992a1;
+  --error: #e8705f;
+  --green: #a0af54;
+  --bg-secondary: color-mix(in srgb, var(--ink) 7%, var(--paper));
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .22 -.03'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
 }
 
 @media (prefers-reduced-motion: reduce) {
