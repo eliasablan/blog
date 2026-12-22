@@ -281,6 +281,13 @@ test("project covers load on both listings, on detail pages, and after returning
       const detailPath = new URL(href, baseURL).pathname.replace(/\/$/, "");
       await page.waitForURL(
         (url) => url.pathname.replace(/\/$/, "") === detailPath,
+      const destination = new URL(href, baseURL);
+      await project.click();
+      await page.waitForURL(
+        (url) =>
+          url.origin === destination.origin &&
+          url.pathname.replace(/\/$/, "") ===
+            destination.pathname.replace(/\/$/, ""),
       );
 
       const cover = page
