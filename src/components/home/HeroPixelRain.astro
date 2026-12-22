@@ -1,0 +1,121 @@
+---
+const columns = 120;
+const rows = 38;
+const phases = Array.from({ length: 10 }, () => [] as string[]);
+
+// Keep each stream repeatable so the falling tiles share exactly the
+// same pattern across page renders.
+for (let row = 0; row < rows; row++) {
+  for (let column = 0; column < columns; column++) {
+    const noise = Math.sin(column * 127.1 + row * 311.7) * 43758.5453;
+    const sample = noise - Math.floor(noise);
+    if (sample >= 0.28) continue;
+
+    const x = ((column + 0.2 + ((sample * 31) % 0.6)) / columns) * 100;
+    const y = ((row + 0.2 + ((sample * 57) % 0.6)) / rows) * 100;
+    const phase = ((row * 73) ^ (column * 137)) % phases.length;
+    const opacity = 0.3 + ((sample * 17) % 0.7);
+    phases[phase].push(
+      `--x:${x.toFixed(2)}%;--y:${y.toFixed(2)}%;--threshold:${((sample / 0.28) * 100).toFixed(2)};--ink-level:${opacity.toFixed(2)};--scale:${sample < 0.1 ? 1 : 0.67}`,
+    );
+  }
+}
+---
+
+<div class="pixel-rain" data-pixel-rain aria-hidden="true">
+  {
+    phases.map((pixels, phase) => (
+      <div
+        class="pulse"
+        style={`--phase:${phase};--start:${(phase * 0.37) % 1}`}
+      >
+        <div class="fall">
+          {pixels.map((pixel) => (
+            <span class="pixel" style={pixel} />
+          ))}
+        </div>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .pixel-rain {
+    --rain-density: 93;
+    --rain-depth: 165px;
+    --rain-fade: 51%;
+    --rain-brightness: 78;
+    --rain-size: 5px;
+    --rain-speed: 2;
+    --rain-twinkle: 15;
+    --density-scale: 1;
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--rain-depth);
+    overflow: hidden;
+    pointer-events: none;
+    color: var(--accent);
+    opacity: calc(var(--rain-brightness) / 100);
+    mask-image: linear-gradient(#000 0 var(--rain-fade), transparent);
+  }
+
+  .pulse,
+  .fall {
+    position: absolute;
+    inset: 0;
+  }
+
+  .pixel {
+    position: absolute;
+    inset: var(--y) auto auto var(--x);
+    width: calc(var(--rain-size) * var(--scale));
+    aspect-ratio: 1;
+    background: currentColor;
+    /* Repeat the same tile underneath so it can loop without a jump. */
+    box-shadow: 0 var(--rain-depth) currentColor;
+    opacity: calc(
+      var(--ink-level) *
+        clamp(
+          0,
+          (var(--rain-density) * var(--density-scale) - var(--threshold)) * 2,
+          1
+        )
+    );
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .pulse {
+      --period: calc((10 + var(--phase) * 0.7) * 1s);
+      animation: pulse var(--period) ease-in-out
+        calc(-1 * var(--period) * var(--start)) infinite;
+    }
+
+    .fall {
+      --period: calc((54 - var(--rain-speed) * 0.48 + var(--phase) * 1.4) * 1s);
+      animation: fall var(--period) linear
+        calc(-1 * var(--period) * var(--start)) infinite;
+    }
+  }
+
+  @keyframes fall {
+    from {
+      transform: translateY(-100%);
+    }
+  }
+
+  @keyframes pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: calc(1 - var(--rain-twinkle) / 100);
+    }
+  }
+
+  @media (width < 600px) {
+    .pixel-rain {
+      --density-scale: 0.55;
+    }
+  }
+</style>

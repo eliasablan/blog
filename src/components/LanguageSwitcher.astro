@@ -31,13 +31,7 @@ const label = useTranslations(target)("lang.switch");
       <IconLanguage class="block size-4" aria-hidden="true" />
     </a>
   ) : (
-    <span
-      class="ctl"
-      role="link"
-      aria-disabled="true"
-      aria-label={t("lang.notAvailable")}
-      title={t("lang.notAvailable")}
-    >
+    <span class="ctl" aria-disabled="true" title={t("lang.notAvailable")}>
       <IconLanguage class="block size-4" aria-hidden="true" />
     </span>
   )

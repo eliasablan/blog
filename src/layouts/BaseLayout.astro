@@ -1,5 +1,6 @@
 ---
 import { ClientRouter } from "astro:transitions";
+import { Font } from "astro:assets";
 import "@/styles/global.css";
 import "@/styles/transitions.css";
 import Header from "@/components/Header.astro";
@@ -49,21 +50,9 @@ const ogImageUrl = new URL(ogImage, Astro.site ?? Astro.url.origin).toString();
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
 
-    <link
-      rel="preload"
-      href="/fonts/inter.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-
-    <link
-      rel="preload"
-      href="/fonts/tomorrow.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    <Font cssVariable="--font-serif" preload />
+    <Font cssVariable="--font-mono" />
+    <Font cssVariable="--font-pixel" />
 
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -93,30 +82,22 @@ const ogImageUrl = new URL(ogImage, Astro.site ?? Astro.url.origin).toString();
       /* Anti-FOUC: must run synchronously before paint. Absence of stored key = follow system. */
     }
     <script is:inline>
-      (() => {
-        const system = matchMedia("(prefers-color-scheme: dark)");
-        function applyTheme(root) {
-          let dark = system.matches;
-          try {
-            const saved = localStorage.getItem("theme");
-            if (saved === "dark" || saved === "light") dark = saved === "dark";
-          } catch {}
-          root.classList.toggle("dark", dark);
-        }
-        applyTheme(document.documentElement);
-        system.addEventListener("change", () =>
-          applyTheme(document.documentElement),
-        );
-        document.addEventListener("astro:before-swap", (event) => {
-          applyTheme(event.newDocument.documentElement);
-        });
+      (function () {
+        try {
+          var stored = localStorage.getItem("theme");
+          var prefersDark = window.matchMedia(
+            "(prefers-color-scheme: dark)",
+          ).matches;
+          var isDark = stored === "dark" || (!stored && prefersDark);
+          if (isDark) document.documentElement.classList.add("dark");
+        } catch (_) {}
       })();
     </script>
 
     <ClientRouter />
   </head>
 
-  <body id="top" class="flex min-h-screen flex-col">
+  <body class="flex min-h-screen flex-col">
     <Header lang={lang} altLangHref={altUrl} altLangAvailable={altAvailable} />
     <main class="flex-1">
       <slot />
@@ -127,6 +108,14 @@ const ogImageUrl = new URL(ogImage, Astro.site ?? Astro.url.origin).toString();
       document.addEventListener("astro:before-preparation", function (event) {
         var dir = event.direction || "forward";
         document.documentElement.dataset.vtDirection = dir;
+      });
+      document.addEventListener("astro:after-swap", function () {
+        var stored = localStorage.getItem("theme");
+        var prefersDark = window.matchMedia(
+          "(prefers-color-scheme: dark)",
+        ).matches;
+        var isDark = stored === "dark" || (!stored && prefersDark);
+        document.documentElement.classList.toggle("dark", isDark);
       });
     </script>
   </body>

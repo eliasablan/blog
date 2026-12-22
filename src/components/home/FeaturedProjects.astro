@@ -5,7 +5,7 @@ import { filterByLang, useTranslations } from "@/i18n/utils";
 import { isPublished, sortProjectsByRecent } from "@/lib/content";
 import { sectionPath } from "@/i18n/routes";
 import ProjectCard from "@/components/ProjectCard.astro";
-import Link from "@/components/Link.astro";
+import Button from "@/components/starwind/Button.astro";
 
 interface Props {
   lang: Lang;
@@ -22,22 +22,23 @@ const projects = filterByLang(await getCollection("portfolio"), lang)
 
 {
   projects.length > 0 && (
-    <section class="site-container mt-(--space-section)">
-      <div class="mb-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3">
-        <h2 class="display-heading text-[clamp(2rem,4vw,3.625rem)]">
-          {t("home.featured.projects.title")}
-        </h2>
-        <Link href={sectionPath(lang, "projects")}>
-          {t("home.featured.projects.cta")}
-        </Link>
-      </div>
-      <ul class="m-0 list-none border-b p-0">
+    <section class="mx-auto max-w-170 px-8 max-[600px]:px-5">
+      <h2 class="sec-mark mt-16 mb-5 font-serif text-[32px] leading-[1.2] font-semibold tracking-[-0.012em] text-foreground">
+        {t("home.featured.projects.title")}
+      </h2>
+      <ul class="m-0 flex list-none flex-col gap-4 p-0">
         {projects.map((project) => (
           <li>
             <ProjectCard project={project} lang={lang} />
           </li>
         ))}
       </ul>
+      <Button
+        href={sectionPath(lang, "projects")}
+        class="mt-4 ml-auto flex w-[calc(50%-8px)] max-[600px]:w-full"
+      >
+        {t("home.featured.projects.cta")}
+      </Button>
     </section>
   )
 }
