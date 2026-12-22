@@ -7,23 +7,27 @@ import ContactForm from "@/components/ContactForm.astro";
 
 interface Props {
   lang: Lang;
+  standalone?: boolean;
 }
 
-const { lang } = Astro.props;
+const { lang, standalone = false } = Astro.props;
+const Heading = standalone ? "h1" : "h2";
 const t = useTranslations(lang);
 const Content = lang === "es" ? ContactEs : ContactEn;
 ---
 
-<section id="contact" class="mx-auto max-w-170 px-8 max-[600px]:px-5">
-  <h2
-    class="sec-mark mt-16 mb-5 font-serif text-[32px] leading-[1.2] font-semibold tracking-[-0.012em] text-foreground"
-  >
-    {t("home.contact.title")}
-  </h2>
-  <div
-    class="[&_a]:text-primary [&_p]:m-0 [&_p]:mb-12 [&_p]:text-lg [&_p]:leading-[1.7] [&_p]:text-foreground"
-  >
-    <Content />
+<section id="contact" class="site-container pt-(--space-section)">
+  <div class:list={["max-w-240", !standalone && "mx-auto"]}>
+    <Heading
+      class="mb-5 font-display text-[clamp(2.25rem,5vw,4rem)] leading-[1.1] font-extralight tracking-[-0.03em] text-foreground"
+    >
+      {t("home.contact.title")}
+    </Heading>
+    <div
+      class="[&_a]:text-primary [&_p]:m-0 [&_p]:mb-12 [&_p]:text-lg [&_p]:leading-[1.7] [&_p]:text-tx-secondary"
+    >
+      <Content />
+    </div>
+    <ContactForm lang={lang} />
   </div>
-  <ContactForm lang={lang} />
 </section>

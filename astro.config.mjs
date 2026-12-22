@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig, fontProviders } from "astro/config";
+import { defineConfig } from "astro/config";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import cloudflare from "@astrojs/cloudflare";
@@ -25,44 +25,6 @@ export default defineConfig({
       redirectToDefaultLocale: false,
     },
   },
-  fonts: [
-    {
-      provider: fontProviders.google(),
-      name: "IBM Plex Serif",
-      cssVariable: "--font-serif",
-      weights: [400, 600],
-      styles: ["normal", "italic"],
-      subsets: ["latin"],
-      fallbacks: ["Iowan Old Style", "Georgia", "serif"],
-      display: "swap",
-    },
-    {
-      provider: fontProviders.google(),
-      name: "Space Mono",
-      cssVariable: "--font-mono",
-      weights: [400, 700],
-      styles: ["normal"],
-      subsets: ["latin"],
-      fallbacks: [
-        "SF Mono",
-        "Menlo",
-        "Consolas",
-        "Liberation Mono",
-        "monospace",
-      ],
-      display: "swap",
-    },
-    {
-      provider: fontProviders.google(),
-      name: "Pixelify Sans",
-      cssVariable: "--font-pixel",
-      weights: [700],
-      styles: ["normal"],
-      subsets: ["latin"],
-      fallbacks: ["Menlo", "monospace"],
-      display: "swap",
-    },
-  ],
   markdown: {
     shikiConfig: { theme: inkTheme, transformers: [codeFrame] },
   },

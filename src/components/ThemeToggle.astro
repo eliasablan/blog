@@ -12,7 +12,7 @@ const t = useTranslations(lang);
 
 <button
   type="button"
-  id="theme-toggle"
+  data-theme-toggle
   class="ctl p-0"
   aria-label={t("theme.toggle")}
   title={t("theme.toggle")}
@@ -59,15 +59,12 @@ const t = useTranslations(lang);
       : "light";
   }
 
-  function wireToggle() {
-    const btn = document.getElementById("theme-toggle");
-    if (!btn || btn.dataset.wired === "1") return;
-    btn.dataset.wired = "1";
-    btn.addEventListener("click", () => {
+  document.addEventListener("click", (event) => {
+    if (
+      event.target instanceof Element &&
+      event.target.closest("[data-theme-toggle]")
+    ) {
       applyTheme(currentTheme() === "dark" ? "light" : "dark");
-    });
-  }
-
-  wireToggle();
-  document.addEventListener("astro:page-load", wireToggle);
+    }
+  });
 </script>

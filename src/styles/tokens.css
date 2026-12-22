@@ -1,0 +1,84 @@
+@font-face {
+  font-family: Inter;
+  src: url("/fonts/inter.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: optional;
+}
+
+@font-face {
+  font-family: Tomorrow;
+  src: url("/fonts/tomorrow.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200;
+  font-display: optional;
+}
+
+:root {
+  color-scheme: light;
+  --paper: #f7faf6;
+  --ink: #100f0f;
+  --tx-secondary: #575653;
+  --tx-muted: #575653;
+  --accent: #af3029;
+  --rule: #a3a59d;
+  --border-control: #6f6e69;
+  --error: #af3029;
+  --green: #536907;
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .352 -.048'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+
+  --bg: var(--paper);
+  --tx: var(--ink);
+  --bg-secondary: #ebf1ec;
+  --ui-hover: color-mix(in srgb, var(--accent) 10%, var(--paper));
+  --red: var(--error);
+  --focus: var(--accent);
+  --focus-width: 2px;
+  --focus-offset: 3px;
+  --hairline: 1px;
+  --font-display: Tomorrow, "Helvetica Neue", Arial, sans-serif;
+  --font-body: Inter, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --content-max: 1500px;
+  --gutter: max(1.25rem, 5.5%, (100% - var(--content-max)) / 2);
+  --measure: 65ch;
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --space-section: clamp(4rem, 8vw, 8rem);
+  --control-h: 3rem;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --dur-hover: 150ms;
+  --dur-press: 120ms;
+  --press-scale: 0.985;
+  --press-opacity: 1;
+
+  /* Compatibility for templates still using the previous spacing and type names. */
+  --font-serif: var(--font-body);
+}
+
+:root.dark {
+  color-scheme: dark;
+  --paper: #0c0d0e;
+  --ink: #e4e6eb;
+  --tx-secondary: #c1c6cf;
+  --tx-muted: #a7afbd;
+  --accent: #f89a8a;
+  --rule: color-mix(in srgb, var(--ink) 18%, var(--paper));
+  --border-control: #8992a1;
+  --error: #e8705f;
+  --green: #a0af54;
+  --bg-secondary: color-mix(in srgb, var(--ink) 7%, var(--paper));
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .22 -.03'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-hover: 0ms;
+    --dur-press: 0ms;
+    --press-scale: 1;
+    --press-opacity: 0.85;
+  }
+}

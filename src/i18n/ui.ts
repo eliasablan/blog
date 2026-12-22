@@ -8,6 +8,7 @@ export type Lang = keyof typeof languages;
 
 export const ui = {
   es: {
+    "nav.home": "ea. — Inicio",
     "nav.services": "Servicios",
     "nav.blog": "Blog",
     "nav.projects": "Proyectos",
@@ -20,9 +21,9 @@ export const ui = {
 
     "home.hero.eyebrow":
       "Desarrollador full-stack · sistemas e infraestructura",
-    "home.hero.head": "Hola, soy Elías Ablán.",
+    "home.hero.head": "Elías Ablán",
     "home.hero.tail":
-      "Soy desarrollador full-stack en Caracas. Aquí comparto los proyectos web que he construido y escribo sobre las decisiones técnicas que tomé al hacerlos.",
+      "Desde Caracas, construyo proyectos web y escribo sobre las decisiones técnicas que hay detrás.",
     "home.hero.cta.contact": "Escríbeme",
     "home.hero.cta.projects": "Ver los proyectos",
 
@@ -95,6 +96,8 @@ export const ui = {
     "notFound.home": "Volver al inicio",
     "notFound.blog": "Ver el blog",
 
+    "contact.description":
+      "Contacta a Elías Ablán para hablar de un proyecto o un puesto de trabajo.",
     "contact.form.name": "Nombre",
     "contact.form.email": "Email",
     "contact.form.subject": "Asunto",
@@ -124,8 +127,10 @@ export const ui = {
 
     "footer.rights": "Todos los derechos reservados.",
     "footer.cv": "Curriculum",
+    "footer.backToTop": "Volver arriba",
   },
   en: {
+    "nav.home": "ea. — Home",
     "nav.services": "Services",
     "nav.blog": "Blog",
     "nav.projects": "Projects",
@@ -137,9 +142,9 @@ export const ui = {
       "Elías Ablán, full-stack developer in Caracas. I build, ship and run websites, web apps and servers for businesses.",
 
     "home.hero.eyebrow": "Full-stack developer · systems & infrastructure",
-    "home.hero.head": "Hi, I’m Elías Ablán.",
+    "home.hero.head": "Elías Ablán",
     "home.hero.tail":
-      "I’m a full-stack developer based in Caracas. Here you’ll find web projects I’ve built and notes on the technical decisions behind them.",
+      "Based in Caracas, I build projects for the web and write about the technical decisions behind them.",
     "home.hero.cta.contact": "Get in touch",
     "home.hero.cta.projects": "See the projects",
 
@@ -212,6 +217,7 @@ export const ui = {
     "notFound.home": "Back home",
     "notFound.blog": "Read the blog",
 
+    "contact.description": "Contact Elías Ablán about a project or a role.",
     "contact.form.name": "Name",
     "contact.form.email": "Email",
     "contact.form.subject": "Subject",
@@ -242,6 +248,7 @@ export const ui = {
 
     "footer.rights": "All rights reserved.",
     "footer.cv": "Resume",
+    "footer.backToTop": "Back to top",
   },
 } as const satisfies Record<Lang, Record<string, string>>;
 

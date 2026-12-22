@@ -31,7 +31,6 @@ const { project } = Astro.props as { project: CollectionEntry<"portfolio"> };
 const lang = Astro.params.lang as Lang;
 const t = useTranslations(lang);
 const { Content } = await render(project);
-const key = project.data.translationKey;
 const { kind, demo, repo, tags } = project.data;
 
 const targetLang: Lang = lang === "en" ? "es" : "en";
@@ -39,9 +38,6 @@ const translated = await getTranslatedEntry("portfolio", project, targetLang);
 const altUrl = translated
   ? entryPath(targetLang, "projects", splitEntryId(translated.id).slug)
   : null;
-
-// The cover's title bar names where the Project lives.
-const coverLabel = demo ? new URL(demo).hostname : Astro.params.slug;
 
 const contactHref = `/${lang}/#contact`;
 const cta =
@@ -67,47 +63,42 @@ const cta =
   description={project.data.description}
   altLangHref={altUrl}
 >
-  <article
-    class="mx-auto max-w-170 px-8 pt-16 pb-24 max-[600px]:px-5 max-[600px]:pt-10 max-[600px]:pb-16"
-  >
+  <article class="site-container py-(--space-section)">
     <Link href={sectionPath(lang, "projects")}>{t("projects.back")}</Link>
 
-    <header class="mt-8">
-      <div
-        class="boxhead grid-cols-[auto_1fr_auto] font-mono text-xs font-bold tracking-[0.08em] uppercase"
+    <header class="mt-14 sm:mt-[4.5rem]">
+      <p
+        class="m-0 flex flex-wrap items-baseline gap-x-4 text-sm text-tx-secondary"
       >
-        <span class="font-normal" aria-hidden="true">//</span>
-        <p class="box-fill m-0">{kindLabelsSingular[kind][lang]}</p>
-        <span class="font-normal" transition:name={`project-${key}-year`}
-          >{project.data.year}</span
-        >
-      </div>
+        <span>{kindLabelsSingular[kind][lang]}</span>
+        <time datetime={String(project.data.year)}>
+          {project.data.year}
+        </time>
+      </p>
 
       <h1
-        class="mt-9 mb-0 font-serif text-[clamp(36px,5vw,52px)] leading-[1.08] font-semibold tracking-[-0.018em] text-balance"
-        transition:name={`project-${key}-title`}
+        class="display-heading mt-3 text-[clamp(2.5rem,7vw,6rem)] [overflow-wrap:anywhere]"
       >
         {project.data.title}
       </h1>
       <p
-        class="mt-4.5 mb-0 text-[22px] leading-[1.4] text-pretty text-tx-secondary italic max-[600px]:text-xl"
+        class="mt-5 max-w-[52ch] text-[clamp(1.125rem,2.1vw,1.375rem)] leading-relaxed text-pretty text-tx-secondary"
       >
-        <span transition:name={`project-${key}-description`}
-          >{project.data.description}</span
-        >
+        <span>{project.data.description}</span>
       </p>
 
       {
         tags.length > 0 && (
-          <p class="mt-6 mb-0 flex flex-wrap items-baseline gap-x-2 gap-y-1 font-mono text-xs text-tx-muted">
-            <span aria-hidden="true">//</span>
-            {tags.map((tag, i) => (
-              <span class="inline-flex items-baseline gap-x-2">
+          <ul
+            class="mt-5 flex list-none flex-wrap gap-x-4 p-0"
+            aria-label={t("topics.title")}
+          >
+            {tags.map((tag) => (
+              <li>
                 <Link href={tagPath(lang, tag)}>{tagLabels[tag][lang]}</Link>
-                {i < tags.length - 1 && <span aria-hidden="true">·</span>}
-              </span>
+              </li>
             ))}
-          </p>
+          </ul>
         )
       }
 
@@ -125,75 +116,37 @@ const cta =
       }
     </header>
 
-    <figure class="m-0 mt-12 border border-ink">
-      <div
-        class="dith-bar h-[calc(var(--cell)*2)] pl-3 font-mono text-[11px] font-bold tracking-[0.08em] [--dith-w:calc(var(--px)*12)]"
-        aria-hidden="true"
-      >
-        <span class="min-w-0 truncate">//{coverLabel}</span>
-        <span class="dith ml-auto"></span>
-      </div>
+    <figure class="mt-8 border sm:mt-12">
       <Image
         src={project.data.cover}
         alt={project.data.coverAlt ?? project.data.title}
-        widths={[640, 1280]}
-        sizes="(max-width: 680px) 100vw, 616px"
+        widths={[480, 960, 1440]}
+        sizes="(max-width: 364px) calc(100vw - 2.5rem), (max-width: 1685px) 89vw, 1500px"
         class="block h-auto w-full"
-        transition:name={`project-${key}-cover`}
       />
     </figure>
 
-    <div class="project-body mt-12">
+    <div class="project-body mt-10 max-w-(--measure) sm:mt-14">
       <Content components={{ h2: ProjectSectionHeading }} />
     </div>
 
     {
-      kind === "client-work" && cta && (
-        <aside class="mt-16">
-          <div class="rule-dots" aria-hidden="true" />
-          <div class="mt-8 flex items-start justify-between gap-6">
-            <div>
-              <h2 class="sec-mark m-0 font-serif text-[32px] leading-[1.2] font-semibold tracking-[-0.012em] text-balance">
-                {cta.title}
-              </h2>
-              <p class="mt-3 mb-0 text-lg text-pretty text-tx-secondary">
-                {cta.body}
-              </p>
-              <Button href={cta.href} class="mt-6">
-                {t("projects.cta.button")}
-              </Button>
-            </div>
-            <div class="checker max-[600px]:hidden" aria-hidden="true" />
-          </div>
-        </aside>
-      )
-    }
-
-    {
-      kind === "solution" && cta && (
-        <aside class="offer mt-16">
-          <div class="offer-in p-8 max-[600px]:p-5">
-            <p
-              class="m-0 font-mono text-xs tracking-[0.08em] uppercase opacity-70"
-              aria-hidden="true"
-            >
-              //{kindLabelsSingular.solution[lang]}
-            </p>
-            <h2 class="mt-4 mb-0 font-pixel text-[clamp(24px,3.5vw,32px)] leading-[1.12] font-bold tracking-[0.01em] text-balance">
-              {cta.title}
-            </h2>
-            <p class="offer-body mt-3 mb-0 text-lg text-pretty">{cta.body}</p>
-            <Button href={cta.href} size="lg" class="mt-6">
-              {t("projects.cta.button")}
-            </Button>
-          </div>
+      cta && (
+        <aside class="mt-14 max-w-(--measure) border-t pt-7 sm:mt-16">
+          <h2 class="display-heading text-[clamp(1.75rem,4vw,2.5rem)]">
+            {cta.title}
+          </h2>
+          <p class="mt-3 text-pretty text-tx-secondary">{cta.body}</p>
+          <Button href={cta.href} class="mt-6">
+            {t("projects.cta.button")}
+          </Button>
         </aside>
       )
     }
 
     {
       kind === "side-project" && (
-        <footer class="mt-16">
+        <footer class="mt-14 max-w-(--measure) border-t pt-7 sm:mt-16">
           <div class="flex flex-wrap items-center gap-3">
             {demo && <Button href={demo}>{t("projects.demo")}</Button>}
             {repo && (
@@ -211,80 +164,44 @@ const cta =
   </article>
 </BaseLayout>
 
-<style>
-  /* Solution offer: an ink panel. The inner box swaps ink and paper, so the
-     primitives inside it (the .dith-bar CTA, its .dith, the focus ring)
-     draw in paper on ink without new variants. */
-  .offer {
-    --ink-x: var(--ink);
-    --paper-x: var(--paper);
-    background: var(--ink);
-    transition: background-color 0.25s ease;
-  }
-  .offer-in {
-    --ink: var(--paper-x);
-    --paper: var(--ink-x);
-    color: var(--ink);
-  }
-  .offer-body {
-    color: color-mix(in srgb, var(--ink) 80%, var(--paper));
-  }
-</style>
-
 <style is:global>
-  /* Rendered MDX gets no scope attribute, so these rules are global, keyed
-     on .project-body. Case-study sections (each h2 and what follows it)
-     hang off a 1px ink rule, like the Service entries. */
+  /* Rendered MDX elements do not have the page's scope attribute. */
   .project-body {
-    counter-reset: case;
+    overflow-wrap: anywhere;
   }
-  .project-body > * {
-    margin: 0;
-  }
+
   .project-body > * + * {
-    margin-top: 24px;
+    margin-top: 1.5rem;
   }
+
   .project-body > * + h2 {
-    margin-top: 48px;
+    margin-top: 3rem;
   }
-  .project-body > h2 ~ :not(h2) {
-    margin-top: 0;
-    padding: 20px 0 0 20px;
-    border-left: 1px solid var(--ink);
-    text-wrap: pretty;
-  }
-  .project-body > h2 ~ :not(h2):is(:last-child, :has(+ h2)) {
-    padding-bottom: 20px;
-  }
+
   .project-body strong {
     font-weight: 600;
   }
-  .project-body ul,
-  .project-body ol {
-    padding-left: 1.4em;
+
+  .project-body :is(ul, ol) {
+    padding-inline-start: 1.4em;
+  }
+
+  .project-body ul {
     list-style: disc;
   }
+
   .project-body ol {
     list-style: decimal;
   }
-  .project-body > h2 ~ :is(ul, ol) {
-    padding-left: calc(20px + 1.4em);
-  }
+
   .project-body li + li {
-    margin-top: 8px;
+    margin-top: 0.5rem;
   }
+
   .project-body img {
     display: block;
-    width: 100%;
+    max-width: 100%;
     height: auto;
-    border: 1px solid var(--ink);
-  }
-  @media (max-width: 600px) {
-    .project-body > h2 ~ :not(h2) {
-      padding-left: 16px;
-    }
-    .project-body > h2 ~ :is(ul, ol) {
-      padding-left: calc(16px + 1.4em);
-    }
+    border: var(--hairline) solid var(--rule);
   }
 </style>

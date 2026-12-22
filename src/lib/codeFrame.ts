@@ -17,7 +17,7 @@ export function codeFrameLabel(
 }
 
 /** Syntax theme in ink tints only. Colours are the --code-* tokens from
- *  global.css, so both modes come for free; weight and style, not hue, tell
+ *  article.css, so both modes come for free; weight and style, not hue, tell
  *  tokens apart: bold keywords, italic comments, softer strings and
  *  punctuation. */
 export const inkTheme = {
@@ -60,8 +60,7 @@ const el = (
   children,
 });
 
-/** Wraps each highlighted <pre> in a figure whose caption is the header:
- *  an ink label (//TS) dissolving into a dither edge, then the file name. */
+/** Wraps highlighted code in a figure captioned with its language and file name. */
 export const codeFrame: Transformer = {
   name: "code-frame",
   root(root) {
@@ -72,10 +71,7 @@ export const codeFrame: Transformer = {
       this.options.meta?.__raw,
     );
     const head = el("figcaption", "code-head", [
-      el("span", "code-lang dith-bar", [
-        { type: "text", value: lang },
-        el("span", "dith", [], { ariaHidden: "true" }),
-      ]),
+      el("span", "code-lang", [{ type: "text", value: lang }]),
       ...(title
         ? [el("span", "code-title", [{ type: "text", value: title }])]
         : []),

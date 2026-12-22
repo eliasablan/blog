@@ -15,7 +15,17 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 ---
 
-<form id="contact-form" novalidate data-lang={lang}>
+<form
+  id="contact-form"
+  novalidate
+  data-lang={lang}
+  data-required={t("contact.form.required")}
+  data-invalid-email={t("contact.form.invalidEmail")}
+  data-too-short={t("contact.form.tooShort")}
+  data-sending={t("contact.form.submitting")}
+  data-success={t("contact.form.success")}
+  data-failure={t("contact.form.error")}
+>
   {/* Disabled as a whole while sending. */}
   <fieldset class="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
     <div class="group">
@@ -129,14 +139,12 @@ const t = useTranslations(lang);
     color: var(--tx-muted);
   }
 
-  /* Error text: red pulled toward the ink so it reads ≥ 4.5:1 at 12px in
-     both modes; the field border carries the raw --red. The slot is
-     reserved so an error never pushes the form down. */
+  /* Reserve space for field feedback. */
   .error {
     min-height: 24px;
     margin: -4px 0 0;
-    font-family: var(--font-mono);
-    font-size: 12px;
+    font-family: var(--font-sans);
+    font-size: 14px;
     line-height: 20px;
     color: var(--error);
   }
@@ -152,96 +160,87 @@ const t = useTranslations(lang);
     color: var(--tx);
     text-wrap: pretty;
   }
-  /* One dither cell as the state marker: cycles through the ramp while
-     sending, solid green on success, solid red on error. */
   .status:not(:empty)::before {
     content: "";
     flex: none;
-    width: var(--cell);
-    height: var(--cell);
-    margin-top: 6px;
-    background: var(--ink);
-  }
-  .status[data-state="sending"]::before {
-    -webkit-mask: var(--dith-ramp) 0 0 / calc(var(--cell) * 4) var(--cell);
-    mask: var(--dith-ramp) 0 0 / calc(var(--cell) * 4) var(--cell);
-    animation: ramp 640ms steps(4, jump-none) infinite alternate;
-  }
-  .status[data-state="success"]::before {
-    background: var(--green);
+    width: 8px;
+    height: 8px;
+    margin-top: 8px;
+    border-radius: 50%;
+    background: var(--accent);
   }
   .status[data-state="error"]::before {
-    background: var(--red);
-  }
-  @keyframes ramp {
-    to {
-      -webkit-mask-position: calc(var(--cell) * -3) 0;
-      mask-position: calc(var(--cell) * -3) 0;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .status[data-state="sending"]::before {
-      animation: none;
-    }
+    background: var(--error);
   }
 </style>
 
-<script
-  is:inline
-  define:vars={{
-    required: t("contact.form.required"),
-    invalidEmail: t("contact.form.invalidEmail"),
-    tooShort: t("contact.form.tooShort"),
-    sending: t("contact.form.submitting"),
-    success: t("contact.form.success"),
-    failure: t("contact.form.error"),
-  }}
->
+<script>
   function wireContactForm() {
-    const form = document.getElementById("contact-form");
+    const form = document.querySelector<HTMLFormElement>("form#contact-form");
     if (!form || form.dataset.wired === "1") return;
     form.dataset.wired = "1";
 
-    const fieldset = form.querySelector("fieldset");
-    const submitLabel = form.querySelector("[data-submit-label]");
-    const submittingLabel = form.querySelector("[data-submitting-label]");
-    const status = form.querySelector("[data-status]");
+    const { required, invalidEmail, tooShort, sending, success, failure } =
+      form.dataset as Record<
+        | "required"
+        | "invalidEmail"
+        | "tooShort"
+        | "sending"
+        | "success"
+        | "failure",
+        string
+      >;
+    const fieldset = form.querySelector("fieldset")!;
+    const submitLabel = form.querySelector<HTMLElement>("[data-submit-label]")!;
+    const submittingLabel = form.querySelector<HTMLElement>(
+      "[data-submitting-label]",
+    )!;
+    const status = form.querySelector<HTMLElement>("[data-status]")!;
 
-    const subjectField = form.querySelector('[name="subject"]');
+    const subjectField =
+      form.querySelector<HTMLInputElement>('[name="subject"]');
     const presetSubject = new URLSearchParams(location.search).get("subject");
     if (subjectField && presetSubject && !subjectField.value) {
       subjectField.value = presetSubject;
     }
 
     const checks = {
-      name: (v) => (v ? "" : required),
-      email: (v) =>
+      name: (v: string) => (v ? "" : required),
+      email: (v: string) =>
         !v
           ? required
           : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
             ? ""
             : invalidEmail,
-      message: (v) => (!v ? required : v.length < 10 ? tooShort : ""),
+      message: (v: string) => (!v ? required : v.length < 10 ? tooShort : ""),
     };
+    const fieldNames = Object.keys(checks) as (keyof typeof checks)[];
 
-    function setError(name, msg) {
-      form.querySelector(`[data-error-for="${name}"]`).textContent = msg;
+    const setError = (name: keyof typeof checks, msg: string) => {
+      form.querySelector(`[data-error-for="${name}"]`)!.textContent = msg;
       form
         .querySelector(`[name="${name}"]`)
-        .setAttribute("aria-invalid", msg ? "true" : "false");
-    }
+        ?.setAttribute("aria-invalid", msg ? "true" : "false");
+    };
 
-    function setStatus(state, text) {
+    function setStatus(state: string, text: string) {
       status.dataset.state = state;
       status.textContent = text;
     }
 
     // Once a field is flagged, clear the error as soon as it is fixed.
     form.addEventListener("input", (e) => {
-      const name = e.target.name;
-      if (!checks[name] || e.target.getAttribute("aria-invalid") !== "true")
+      const field = e.target;
+      if (
+        !(
+          field instanceof HTMLInputElement ||
+          field instanceof HTMLTextAreaElement
+        ) ||
+        field.getAttribute("aria-invalid") !== "true"
+      )
         return;
-      if (!checks[name](e.target.value.trim())) setError(name, "");
+      const name = fieldNames.find((name) => name === field.name);
+      if (name && !checks[name](field.value.trim())) setError(name, "");
     });
 
     form.addEventListener("submit", async (e) => {
@@ -251,11 +250,13 @@ const t = useTranslations(lang);
       const payload = Object.fromEntries(new FormData(form));
       payload.lang = form.dataset.lang || "es";
 
-      let firstInvalid = null;
-      for (const name of Object.keys(checks)) {
-        const msg = checks[name]((payload[name] || "").trim());
+      let firstInvalid: HTMLElement | null = null;
+      for (const name of fieldNames) {
+        const value = payload[name];
+        const msg = checks[name](typeof value === "string" ? value.trim() : "");
         setError(name, msg);
-        if (msg && !firstInvalid) firstInvalid = form.elements[name];
+        if (msg && !firstInvalid)
+          firstInvalid = form.querySelector<HTMLElement>(`[name="${name}"]`);
       }
       if (firstInvalid) {
         setStatus("", "");
@@ -265,7 +266,7 @@ const t = useTranslations(lang);
 
       const focused = document.activeElement;
       fieldset.disabled = true;
-      form.setAttribute("aria-busy", "true");
+      fieldset.setAttribute("aria-busy", "true");
       submitLabel.hidden = true;
       submittingLabel.hidden = false;
       setStatus("sending", sending);
@@ -284,7 +285,7 @@ const t = useTranslations(lang);
       }
 
       fieldset.disabled = false;
-      form.removeAttribute("aria-busy");
+      fieldset.removeAttribute("aria-busy");
       submitLabel.hidden = false;
       submittingLabel.hidden = true;
       if (ok) form.reset();
