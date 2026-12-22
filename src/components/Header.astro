@@ -15,12 +15,18 @@ interface Props {
 
 const { lang, altLangHref, altLangAvailable = true } = Astro.props;
 const t = useTranslations(lang);
+const pathname = Astro.url.pathname.replace(/\/$/, "");
 
 const links = [
   { href: sectionPath(lang, "services"), label: t("nav.services") },
-  { href: sectionPath(lang, "projects"), label: t("nav.projects") },
-  { href: sectionPath(lang, "blog"), label: t("nav.blog") },
+  {
+    href: sectionPath(lang, "projects"),
+    label: t("nav.projects"),
+    hasDetails: true,
+  },
+  { href: sectionPath(lang, "blog"), label: t("nav.blog"), hasDetails: true },
   { href: sectionPath(lang, "about"), label: t("nav.about") },
+  { href: sectionPath(lang, "contact"), label: t("nav.contact") },
 ];
 ---
 
@@ -43,10 +49,22 @@ const links = [
     </div>
 
     <nav>
-      {links.map(({ href, label }) => <a href={href}>{label}</a>)}
-      <a href={sectionPath(lang, "contact")} class="contact"
-        >{t("nav.contact")}</a
-      >
+      {
+        links.map(({ href, label, hasDetails }) => {
+          const current =
+            pathname === href
+              ? "page"
+              : hasDetails && pathname.startsWith(`${href}/`)
+                ? "location"
+                : undefined;
+
+          return (
+            <a href={href} aria-current={current}>
+              {label}
+            </a>
+          );
+        })
+      }
     </nav>
 
     <div class="settings settings-desktop">
@@ -98,8 +116,7 @@ const links = [
     letter-spacing: -0.08em;
   }
 
-  .brand span,
-  nav .contact {
+  .brand span {
     color: var(--accent);
   }
 
@@ -117,7 +134,8 @@ const links = [
     font-size: 0.9375rem;
   }
 
-  nav .contact {
+  nav a[aria-current] {
+    color: var(--accent);
     font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 0.25em;

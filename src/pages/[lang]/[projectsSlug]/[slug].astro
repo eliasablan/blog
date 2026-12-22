@@ -66,7 +66,7 @@ const cta =
   <article class="site-container py-(--space-section)">
     <Link href={sectionPath(lang, "projects")}>{t("projects.back")}</Link>
 
-    <header class="mt-8 border-t pt-6 sm:mt-12">
+    <header>
       <p
         class="m-0 flex flex-wrap items-baseline gap-x-4 text-sm text-tx-secondary"
       >
@@ -89,21 +89,16 @@ const cta =
 
       {
         tags.length > 0 && (
-          <div class="mt-5 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-            <p id="project-topics" class="text-sm text-tx-secondary">
-              {t("topics.title")}
-            </p>
-            <ul
-              class="m-0 flex list-none flex-wrap gap-x-4 p-0"
-              aria-labelledby="project-topics"
-            >
-              {tags.map((tag) => (
-                <li>
-                  <Link href={tagPath(lang, tag)}>{tagLabels[tag][lang]}</Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <ul
+            class="mt-5 flex list-none flex-wrap gap-x-4 p-0"
+            aria-label={t("topics.title")}
+          >
+            {tags.map((tag) => (
+              <li>
+                <Link href={tagPath(lang, tag)}>{tagLabels[tag][lang]}</Link>
+              </li>
+            ))}
+          </ul>
         )
       }
 

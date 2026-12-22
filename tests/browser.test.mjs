@@ -395,6 +395,46 @@ test("header controls follow the visible tab order on desktop and mobile", async
   }
 });
 
+test("the header marks only the current section across navigation and language changes", async () => {
+  const page = await browser.newPage({ baseURL, reducedMotion: "reduce" });
+  const banner = page.getByRole("banner");
+  const nav = banner.getByRole("navigation");
+  const currentLinkLabels = () =>
+    nav.locator("a[aria-current]").allInnerTexts();
+  try {
+    for (const width of [1280, 375]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/en/");
+      assert.deepEqual(await currentLinkLabels(), []);
+
+      await nav.getByRole("link", { name: "About", exact: true }).click();
+      await page.waitForURL(/\/en\/about\/?$/);
+      assert.deepEqual(await currentLinkLabels(), ["About"]);
+      await banner.getByRole("link", { name: "Cambiar a español" }).click();
+      await page.waitForURL(/\/es\/sobre-mi\/?$/);
+      assert.deepEqual(await currentLinkLabels(), ["Sobre mí"]);
+
+      await nav.getByRole("link", { name: "Contacto", exact: true }).click();
+      await page.waitForURL(/\/es\/contacto\/?$/);
+      assert.deepEqual(await currentLinkLabels(), ["Contacto"]);
+      await banner.getByRole("link", { name: "Switch to English" }).click();
+      await page.waitForURL(/\/en\/contact\/?$/);
+      assert.deepEqual(await currentLinkLabels(), ["Contact"]);
+
+      await page.goto("/en/projects/autosfront/");
+      assert.deepEqual(await currentLinkLabels(), ["Projects"]);
+      await banner.getByRole("link", { name: "Cambiar a español" }).click();
+      await page.waitForURL(/\/es\/proyectos\/autosfront\/?$/);
+      assert.deepEqual(await currentLinkLabels(), ["Proyectos"]);
+
+      await page.goto("/en/blog/building-autosfront/");
+      assert.deepEqual(await currentLinkLabels(), ["Blog"]);
+    }
+  } finally {
+    await page.close();
+  }
+});
+
 test("theme follows the system until a choice persists through recovery and reload", async () => {
   const page = await browser.newPage({
     baseURL,

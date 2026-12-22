@@ -133,27 +133,6 @@ const skills = [
 const itemText = (item: string | { es: string; en: string }) =>
   typeof item === "string" ? item : item[lang];
 
-const looking = {
-  label: { es: "Busco", en: "Looking for" },
-  lead: {
-    es: "Trabajo remoto primero, abierto a mudarme.",
-    en: "Remote first, open to relocation.",
-  },
-  order: { es: "En orden de preferencia", en: "In order of preference" },
-  // width is the share of the row each bar fills: longer bar, higher priority.
-  roles: [
-    {
-      label: { es: "Desarrollo full-stack", en: "Full-stack developer" },
-      width: 100,
-    },
-    {
-      label: { es: "Roles cercanos a la IA", en: "AI-adjacent roles" },
-      width: 90,
-    },
-    { label: { es: "NetSuite", en: "NetSuite" }, width: 62 },
-  ],
-};
-
 const labels = {
   experience: { es: "Experiencia", en: "Experience" },
   stack: { es: "Stack", en: "Stack" },
@@ -205,15 +184,6 @@ const labels = {
           ))
         }
       </dl>
-    </section>
-
-    <section aria-labelledby="about-looking">
-      <h2 id="about-looking">{looking.label[lang]}</h2>
-      <p>{looking.lead[lang]}</p>
-      <p class="detail">{looking.order[lang]}</p>
-      <ol class="roles">
-        {looking.roles.map((role) => <li>{role.label[lang]}</li>)}
-      </ol>
     </section>
 
     <section aria-labelledby="about-links">
@@ -304,7 +274,6 @@ const labels = {
   }
   .timeline .date,
   .organization,
-  .detail,
   dt {
     color: var(--tx-secondary);
   }
@@ -325,14 +294,6 @@ const labels = {
   dd {
     margin: 0;
     line-height: 1.7;
-  }
-  .detail {
-    margin-top: 2rem;
-    font-size: 0.875rem;
-  }
-  .roles {
-    padding-left: 1.5rem;
-    line-height: 2;
   }
   .cv-link {
     display: inline-block;
