@@ -1,8 +1,8 @@
 ---
 import { getCollection } from "astro:content";
 import type { Lang } from "@/i18n/ui";
-import { filterByLang, useTranslations } from "@/i18n/utils";
-import { isPublished, sortPostsByRecent } from "@/lib/content";
+import { useTranslations } from "@/i18n/utils";
+import { publishedPosts } from "@/lib/content";
 import { sectionPath } from "@/i18n/routes";
 import PostList from "@/components/PostList.astro";
 import Link from "@/components/Link.astro";
@@ -14,10 +14,7 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 
-const posts = filterByLang(await getCollection("blog"), lang)
-  .filter(isPublished)
-  .sort(sortPostsByRecent)
-  .slice(0, 3);
+const posts = publishedPosts(await getCollection("blog"), lang).slice(0, 3);
 ---
 
 {

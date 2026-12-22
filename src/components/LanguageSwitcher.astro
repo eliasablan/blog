@@ -1,25 +1,21 @@
 ---
 import IconLanguage from "@tabler/icons/outline/language.svg";
 import type { Lang } from "@/i18n/ui";
-import { useTranslations, altLangUrl } from "@/i18n/utils";
+import { useTranslations } from "@/i18n/utils";
 
 interface Props {
   lang: Lang;
-  /** Optional explicit URL to switch to (used by entry pages with translationKey). */
-  altUrl?: string;
-  /** When false, render disabled (no translation in target lang). */
-  available?: boolean;
+  href: string | null;
 }
 
-const { lang, altUrl, available = true } = Astro.props;
+const { lang, href } = Astro.props;
 const t = useTranslations(lang);
 const target: Lang = lang === "es" ? "en" : "es";
-const href = altUrl ?? altLangUrl(Astro.url, target);
 const label = useTranslations(target)("lang.switch");
 ---
 
 {
-  available ? (
+  href !== null ? (
     <a
       href={href}
       class="ctl"

@@ -1,29 +1,23 @@
 ---
 import { getCollection, type CollectionEntry } from "astro:content";
 import ArticleLayout from "@/layouts/ArticleLayout.astro";
-import { splitEntryId, getTranslatedEntry, type Lang } from "@/i18n/utils";
-import { entryPath } from "@/i18n/routes";
-import { isPublished } from "@/lib/content";
+import type { Lang } from "@/i18n/ui";
+import { publishedDetailPages } from "@/lib/content";
 
 export async function getStaticPaths() {
-  const posts = (await getCollection("blog")).filter(isPublished);
-  return posts.map((post) => {
-    const { lang, slug } = splitEntryId(post.id);
-    return {
+  return publishedDetailPages(await getCollection("blog"), "blog").map(
+    ({ entry: post, lang, slug, altLangHref }) => ({
       params: { lang, slug },
-      props: { post },
-    };
-  });
+      props: { post, altLangHref },
+    }),
+  );
 }
 
-const { post } = Astro.props as { post: CollectionEntry<"blog"> };
+const { post, altLangHref } = Astro.props as {
+  post: CollectionEntry<"blog">;
+  altLangHref: string | null;
+};
 const lang = Astro.params.lang as Lang;
-const targetLang: Lang = lang === "en" ? "es" : "en";
-
-const translated = await getTranslatedEntry("blog", post, targetLang);
-const altUrl = translated
-  ? entryPath(targetLang, "blog", splitEntryId(translated.id).slug)
-  : null;
 ---
 
-<ArticleLayout post={post} lang={lang} altLangHref={altUrl} />
+<ArticleLayout post={post} lang={lang} altLangHref={altLangHref} />

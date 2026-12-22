@@ -1,14 +1,9 @@
 import rss from "@astrojs/rss";
 import { getCollection } from "astro:content";
 import type { APIContext } from "astro";
-import {
-  filterByLang,
-  splitEntryId,
-  useTranslations,
-  type Lang,
-} from "@/i18n/utils";
+import { useTranslations, type Lang } from "@/i18n/utils";
 import { entryPath } from "@/i18n/routes";
-import { isPublished, sortPostsByRecent } from "@/lib/content";
+import { publishedPosts, splitEntryId } from "@/lib/content";
 
 export function getStaticPaths() {
   return [{ params: { lang: "en" } }, { params: { lang: "es" } }];
@@ -17,9 +12,7 @@ export function getStaticPaths() {
 export async function GET(context: APIContext) {
   const lang = context.params.lang as Lang;
   const t = useTranslations(lang);
-  const posts = filterByLang(await getCollection("blog"), lang)
-    .filter(isPublished)
-    .sort(sortPostsByRecent);
+  const posts = publishedPosts(await getCollection("blog"), lang);
 
   const langCode = lang === "en" ? "en-US" : "es-ES";
 

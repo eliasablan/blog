@@ -3,7 +3,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import SectionHead from "@/components/SectionHead.astro";
 import { useTranslations, type Lang } from "@/i18n/utils";
 import { sectionSlugs, sectionPath, entryPath } from "@/i18n/routes";
-import { services, serviceSlugs, processSteps } from "@/i18n/services";
+import { services, processSteps } from "@/i18n/services";
 import { whatsappUrl } from "@/lib/contact";
 
 export function getStaticPaths() {
@@ -47,55 +47,52 @@ const linkClass =
 
     <div class="mt-12 flex flex-col gap-12">
       {
-        serviceSlugs.map((slug, i) => {
-          const s = services[slug];
-          return (
-            <article>
-              <div class="dith-bar h-[calc(var(--cell)*4)] gap-4 pl-5 font-mono text-xs tracking-[0.08em] max-[600px]:gap-3 max-[600px]:pl-3 max-[600px]:[--dith-w:calc(var(--px)*8)]">
-                <span class="opacity-70" aria-hidden="true">
-                  //{num(i)}
-                </span>
-                <h2 class="m-0 font-pixel text-[clamp(15px,4.4vw,19px)] leading-[1.15] font-bold tracking-[0.01em] text-balance">
-                  {s.title[lang]}
-                </h2>
-                <span class="dith ml-auto" aria-hidden="true" />
-              </div>
-              <div class="border-l border-ink py-5 pl-5 max-[600px]:pl-4">
-                <p class="m-0 text-lg leading-[1.7] text-pretty text-foreground">
-                  {s.summary[lang]}
+        services.map((service, i) => (
+          <article>
+            <div class="dith-bar h-[calc(var(--cell)*4)] gap-4 pl-5 font-mono text-xs tracking-[0.08em] max-[600px]:gap-3 max-[600px]:pl-3 max-[600px]:[--dith-w:calc(var(--px)*8)]">
+              <span class="opacity-70" aria-hidden="true">
+                //{num(i)}
+              </span>
+              <h2 class="m-0 font-pixel text-[clamp(15px,4.4vw,19px)] leading-[1.15] font-bold tracking-[0.01em] text-balance">
+                {service.title[lang]}
+              </h2>
+              <span class="dith ml-auto" aria-hidden="true" />
+            </div>
+            <div class="border-l border-ink py-5 pl-5 max-[600px]:pl-4">
+              <p class="m-0 text-lg leading-[1.7] text-pretty text-foreground">
+                {service.summary[lang]}
+              </p>
+              <p
+                class="mt-5 mb-1 font-mono text-xs tracking-[0.08em] text-tx-muted uppercase"
+                aria-hidden="true"
+              >
+                //{t("services.includes")}
+              </p>
+              <ul class="m-0 list-none p-0 font-mono text-[13px] leading-[1.9] tracking-[0.02em]">
+                {service.items[lang].map((item) => (
+                  <li class="flex gap-2.5">
+                    <span class="text-tx-muted" aria-hidden="true">
+                      +
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+              {service.proof && (
+                <p class="mt-4 mb-0 font-mono text-xs leading-[1.65] tracking-[0.04em] text-tx-secondary">
+                  {service.proof[lang]}
                 </p>
-                <p
-                  class="mt-5 mb-1 font-mono text-xs tracking-[0.08em] text-tx-muted uppercase"
-                  aria-hidden="true"
-                >
-                  //{t("services.includes")}
+              )}
+              {service.link && (
+                <p class="mt-4 mb-0">
+                  <a href={linkHref[service.link.to]} class={linkClass}>
+                    {service.link.label[lang]} →
+                  </a>
                 </p>
-                <ul class="m-0 list-none p-0 font-mono text-[13px] leading-[1.9] tracking-[0.02em]">
-                  {s.items[lang].map((item) => (
-                    <li class="flex gap-2.5">
-                      <span class="text-tx-muted" aria-hidden="true">
-                        +
-                      </span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-                {s.proof && (
-                  <p class="mt-4 mb-0 font-mono text-xs leading-[1.65] tracking-[0.04em] text-tx-secondary">
-                    {s.proof[lang]}
-                  </p>
-                )}
-                {s.link && (
-                  <p class="mt-4 mb-0">
-                    <a href={linkHref[s.link.to]} class={linkClass}>
-                      {s.link.label[lang]} →
-                    </a>
-                  </p>
-                )}
-              </div>
-            </article>
-          );
-        })
+              )}
+            </div>
+          </article>
+        ))
       }
     </div>
 

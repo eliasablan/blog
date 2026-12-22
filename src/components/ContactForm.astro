@@ -2,6 +2,7 @@
 import type { Lang } from "@/i18n/ui";
 import { useTranslations } from "@/i18n/utils";
 import { whatsappUrl } from "@/lib/contact";
+import { contactMessageMinLength } from "@/lib/contact-validation";
 import Button from "@/components/starwind/Button.astro";
 import Input from "@/components/starwind/Input.astro";
 import Label from "@/components/starwind/Label.astro";
@@ -15,7 +16,18 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 ---
 
-<form id="contact-form" novalidate data-lang={lang}>
+<form
+  id="contact-form"
+  novalidate
+  data-lang={lang}
+  data-required={t("contact.form.required")}
+  data-invalid-email={t("contact.form.invalidEmail")}
+  data-too-short={t("contact.form.tooShort")}
+  data-too-long={t("contact.form.tooLong")}
+  data-sending={t("contact.form.submitting")}
+  data-success={t("contact.form.success")}
+  data-failure={t("contact.form.error")}
+>
   {/* Disabled as a whole while sending. */}
   <fieldset class="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
     <div class="group">
@@ -57,9 +69,10 @@ const t = useTranslations(lang);
         id="contact-subject"
         name="subject"
         type="text"
+        aria-describedby="contact-subject-error"
         placeholder={t("contact.form.subjectPlaceholder")}
       />
-      <p class="error" aria-hidden="true"></p>
+      <p id="contact-subject-error" class="error" data-error-for="subject"></p>
     </div>
     <div class="group sm:col-span-2">
       <Label for="contact-message">
@@ -70,7 +83,7 @@ const t = useTranslations(lang);
         name="message"
         required
         rows="6"
-        minlength="10"
+        minlength={contactMessageMinLength}
         aria-describedby="contact-message-error"
         placeholder={t("contact.form.messagePlaceholder")}
       />
@@ -186,80 +199,109 @@ const t = useTranslations(lang);
   }
 </style>
 
-<script
-  is:inline
-  define:vars={{
-    required: t("contact.form.required"),
-    invalidEmail: t("contact.form.invalidEmail"),
-    tooShort: t("contact.form.tooShort"),
-    sending: t("contact.form.submitting"),
-    success: t("contact.form.success"),
-    failure: t("contact.form.error"),
-  }}
->
+<script>
+  import { contactSchema } from "@/lib/contact-validation";
+
+  const fieldNames = ["name", "email", "subject", "message"] as const;
+
   function wireContactForm() {
-    const form = document.getElementById("contact-form");
-    if (!form || form.dataset.wired === "1") return;
-    form.dataset.wired = "1";
+    const element = document.getElementById("contact-form");
+    if (!(element instanceof HTMLFormElement) || element.dataset.wired === "1")
+      return;
+    const form = element;
 
     const fieldset = form.querySelector("fieldset");
-    const submitLabel = form.querySelector("[data-submit-label]");
-    const submittingLabel = form.querySelector("[data-submitting-label]");
-    const status = form.querySelector("[data-status]");
+    const submitLabel = form.querySelector<HTMLElement>("[data-submit-label]");
+    const submittingLabel = form.querySelector<HTMLElement>(
+      "[data-submitting-label]",
+    );
+    const status = form.querySelector<HTMLElement>("[data-status]");
 
-    const subjectField = form.querySelector('[name="subject"]');
+    if (!fieldset || !submitLabel || !submittingLabel || !status) return;
+    form.dataset.wired = "1";
+    const copy = form.dataset;
+
+    const subjectField =
+      form.querySelector<HTMLInputElement>('[name="subject"]');
     const presetSubject = new URLSearchParams(location.search).get("subject");
     if (subjectField && presetSubject && !subjectField.value) {
       subjectField.value = presetSubject;
     }
 
-    const checks = {
-      name: (v) => (v ? "" : required),
-      email: (v) =>
-        !v
-          ? required
-          : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
-            ? ""
-            : invalidEmail,
-      message: (v) => (!v ? required : v.length < 10 ? tooShort : ""),
+    function validate() {
+      const payload = {
+        ...Object.fromEntries(new FormData(form)),
+        lang: copy.lang || "es",
+      };
+
+      return contactSchema.safeParse(payload, {
+        error: (issue) => {
+          if (typeof issue.input === "string" && !issue.input.trim())
+            return copy.required;
+          if (issue.code === "too_small")
+            return copy.tooShort?.replace("{min}", String(issue.minimum));
+          if (issue.code === "too_big")
+            return copy.tooLong?.replace("{max}", String(issue.maximum));
+          if (issue.code === "invalid_format" && issue.path?.[0] === "email")
+            return copy.invalidEmail;
+        },
+      });
+    }
+
+    function setError(field: HTMLElement, message: string) {
+      const name = field.getAttribute("name");
+      const error = form.querySelector(`[data-error-for="${name}"]`);
+      if (error) error.textContent = message;
+      field.setAttribute("aria-invalid", message ? "true" : "false");
+    }
+
+    const setStatus = (state: string, text?: string) => {
+      status.dataset.state = state;
+      status.textContent = text ?? "";
     };
 
-    function setError(name, msg) {
-      form.querySelector(`[data-error-for="${name}"]`).textContent = msg;
-      form
-        .querySelector(`[name="${name}"]`)
-        .setAttribute("aria-invalid", msg ? "true" : "false");
-    }
-
-    function setStatus(state, text) {
-      status.dataset.state = state;
-      status.textContent = text;
-    }
-
-    // Once a field is flagged, clear the error as soon as it is fixed.
-    form.addEventListener("input", (e) => {
-      const name = e.target.name;
-      if (!checks[name] || e.target.getAttribute("aria-invalid") !== "true")
+    form.addEventListener("input", (event) => {
+      const field = event.target;
+      if (
+        !(
+          field instanceof HTMLInputElement ||
+          field instanceof HTMLTextAreaElement
+        ) ||
+        field.getAttribute("aria-invalid") !== "true"
+      )
         return;
-      if (!checks[name](e.target.value.trim())) setError(name, "");
+
+      const parsed = validate();
+      const issue = parsed.success
+        ? undefined
+        : parsed.error.issues.find(({ path }) => path[0] === field.name);
+      setError(field, issue?.message ?? "");
     });
 
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
       if (fieldset.disabled) return;
 
-      const payload = Object.fromEntries(new FormData(form));
-      payload.lang = form.dataset.lang || "es";
+      const parsed = validate();
+      let firstInvalid: HTMLElement | undefined;
+      for (const name of fieldNames) {
+        const field = form.elements.namedItem(name);
+        if (!(field instanceof HTMLElement)) continue;
 
-      let firstInvalid = null;
-      for (const name of Object.keys(checks)) {
-        const msg = checks[name]((payload[name] || "").trim());
-        setError(name, msg);
-        if (msg && !firstInvalid) firstInvalid = form.elements[name];
+        const issue = parsed.success
+          ? undefined
+          : parsed.error.issues.find(({ path }) => path[0] === name);
+        setError(field, issue?.message ?? "");
+        if (issue) firstInvalid ??= field;
       }
-      if (firstInvalid) {
-        setStatus("", "");
-        firstInvalid.focus();
+
+      if (!parsed.success) {
+        if (firstInvalid) {
+          setStatus("");
+          firstInvalid.focus();
+        } else {
+          setStatus("error", copy.failure);
+        }
         return;
       }
 
@@ -268,14 +310,14 @@ const t = useTranslations(lang);
       form.setAttribute("aria-busy", "true");
       submitLabel.hidden = true;
       submittingLabel.hidden = false;
-      setStatus("sending", sending);
+      setStatus("sending", copy.sending);
 
       let ok = false;
       try {
         const res = await fetch("/api/contact", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
+          body: JSON.stringify(parsed.data),
         });
         const body = await res.json().catch(() => ({ ok: false }));
         ok = res.ok && body.ok;
@@ -288,7 +330,7 @@ const t = useTranslations(lang);
       submitLabel.hidden = false;
       submittingLabel.hidden = true;
       if (ok) form.reset();
-      setStatus(ok ? "success" : "error", ok ? success : failure);
+      setStatus(ok ? "success" : "error", ok ? copy.success : copy.failure);
       // Restore focus only when disabling the fieldset left it on <body>.
       if (
         document.activeElement === document.body &&

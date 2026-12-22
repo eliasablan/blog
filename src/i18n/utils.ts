@@ -1,7 +1,5 @@
-import { getCollection, type CollectionEntry } from "astro:content";
 import { defaultLang, ui, type Lang, type UIKey, languages } from "./ui";
 import { sectionSlugs, type Section } from "./routes";
-import { isPublished } from "@/lib/content";
 
 export { defaultLang, languages, type Lang };
 
@@ -15,40 +13,6 @@ export function useTranslations(lang: Lang) {
   return function t(key: UIKey): string {
     return ui[lang][key] ?? ui[defaultLang][key];
   };
-}
-
-/** Entry id shape is `<lang>/<slug>` because content lives at src/content/<col>/<lang>/<slug>.mdx */
-export function splitEntryId(id: string): { lang: Lang; slug: string } {
-  const [first, ...rest] = id.split("/");
-  const lang: Lang = first === "es" || first === "en" ? first : defaultLang;
-  return { lang, slug: rest.join("/") };
-}
-
-export function filterByLang<T extends { id: string }>(
-  entries: T[],
-  lang: Lang,
-): T[] {
-  return entries.filter((e) => splitEntryId(e.id).lang === lang);
-}
-
-export async function getTranslatedEntry<C extends "blog" | "portfolio">(
-  collection: C,
-  entry: CollectionEntry<C>,
-  targetLang: Lang,
-): Promise<CollectionEntry<C> | null> {
-  const translationKey = (entry.data as { translationKey: string })
-    .translationKey;
-  if (!translationKey) return null;
-  const all = await getCollection(collection);
-  const match = all.find((e) => {
-    const { lang } = splitEntryId(e.id);
-    return (
-      lang === targetLang &&
-      isPublished(e) &&
-      (e.data as { translationKey: string }).translationKey === translationKey
-    );
-  });
-  return match ?? null;
 }
 
 /** Swap lang prefix and remap localized section slugs (e.g. /es/portafolio → /en/portfolio). */

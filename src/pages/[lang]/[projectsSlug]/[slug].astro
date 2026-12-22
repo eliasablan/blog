@@ -5,40 +5,30 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import Button from "@/components/starwind/Button.astro";
 import Link from "@/components/Link.astro";
 import ProjectSectionHeading from "@/components/ProjectSectionHeading.astro";
-import {
-  useTranslations,
-  splitEntryId,
-  getTranslatedEntry,
-  type Lang,
-} from "@/i18n/utils";
-import { sectionSlugs, sectionPath, entryPath } from "@/i18n/routes";
+import { useTranslations, type Lang } from "@/i18n/utils";
+import { sectionSlugs, sectionPath } from "@/i18n/routes";
 import { tagLabels, tagPath } from "@/i18n/tags";
 import { kindLabelsSingular } from "@/i18n/kinds";
-import { isPublished } from "@/lib/content";
+import { publishedDetailPages } from "@/lib/content";
 
 export async function getStaticPaths() {
-  const projects = (await getCollection("portfolio")).filter(isPublished);
-  return projects.map((project) => {
-    const { lang, slug } = splitEntryId(project.id);
-    return {
+  return publishedDetailPages(await getCollection("portfolio"), "projects").map(
+    ({ entry: project, lang, slug, altLangHref }) => ({
       params: { lang, projectsSlug: sectionSlugs[lang].projects, slug },
-      props: { project },
-    };
-  });
+      props: { project, altLangHref },
+    }),
+  );
 }
 
-const { project } = Astro.props as { project: CollectionEntry<"portfolio"> };
+const { project, altLangHref } = Astro.props as {
+  project: CollectionEntry<"portfolio">;
+  altLangHref: string | null;
+};
 const lang = Astro.params.lang as Lang;
 const t = useTranslations(lang);
 const { Content } = await render(project);
 const key = project.data.translationKey;
 const { kind, demo, repo, tags } = project.data;
-
-const targetLang: Lang = lang === "en" ? "es" : "en";
-const translated = await getTranslatedEntry("portfolio", project, targetLang);
-const altUrl = translated
-  ? entryPath(targetLang, "projects", splitEntryId(translated.id).slug)
-  : null;
 
 // The cover's title bar names where the Project lives.
 const coverLabel = demo ? new URL(demo).hostname : Astro.params.slug;
@@ -65,7 +55,7 @@ const cta =
 <BaseLayout
   title={`${project.data.title} — Elías Ablán`}
   description={project.data.description}
-  altLangHref={altUrl}
+  altLangHref={altLangHref}
 >
   <article
     class="mx-auto max-w-170 px-8 pt-16 pb-24 max-[600px]:px-5 max-[600px]:pt-10 max-[600px]:pb-16"

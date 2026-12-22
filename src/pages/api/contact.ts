@@ -2,18 +2,9 @@ import type { APIRoute } from "astro";
 import { z } from "astro/zod";
 import { Resend } from "resend";
 import { getSecret } from "astro:env/server";
+import { contactSchema } from "@/lib/contact-validation";
 
 export const prerender = false;
-
-const schema = z.object({
-  name: z.string().trim().min(1).max(120),
-  email: z.email().max(200),
-  subject: z.string().trim().max(160).optional().default(""),
-  message: z.string().trim().min(10).max(5000),
-  lang: z.enum(["es", "en"]).optional().default("es"),
-  /** Honeypot: must accept any value so spam is swallowed silently (a 400 would reveal the trap). */
-  website: z.string().optional().default(""),
-});
 
 const copy = {
   es: {
@@ -57,10 +48,14 @@ export const POST: APIRoute = async ({ request }) => {
     );
   }
 
-  const parsed = schema.safeParse(body);
+  const parsed = contactSchema.safeParse(body);
   if (!parsed.success) {
     return Response.json(
-      { ok: false, error: "Invalid payload", issues: parsed.error.flatten() },
+      {
+        ok: false,
+        error: "Invalid payload",
+        issues: z.flattenError(parsed.error),
+      },
       { status: 400 },
     );
   }

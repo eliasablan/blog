@@ -24,6 +24,9 @@ _Avoid_: Visitor, follower
 A piece of writing published on the Blog: a reflection, note or tutorial. There is only one kind.
 _Avoid_: Article, essay, note
 
+**Published**:
+A Post or Project visible on the public site. Drafts are hidden. A publication date determines recency, including when the date is in the future.
+
 **Topic**:
 One of a fixed set of subject areas that every Post and Project is filed under.
 _Avoid_: Tag, category, theme

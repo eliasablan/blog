@@ -109,7 +109,8 @@ export const ui = {
     "contact.form.error": "Algo falló. Inténtalo de nuevo o escríbeme directo.",
     "contact.form.required": "Este campo es obligatorio.",
     "contact.form.invalidEmail": "El email no es válido.",
-    "contact.form.tooShort": "Escribe al menos 10 caracteres.",
+    "contact.form.tooShort": "Escribe al menos {min} caracteres.",
+    "contact.form.tooLong": "Escribe como máximo {max} caracteres.",
 
     "article.byline.prefix": "Por",
     "article.end": "Fin",
@@ -227,7 +228,8 @@ export const ui = {
       "Something went wrong. Try again or reach out directly.",
     "contact.form.required": "This field is required.",
     "contact.form.invalidEmail": "Invalid email address.",
-    "contact.form.tooShort": "Write at least 10 characters.",
+    "contact.form.tooShort": "Write at least {min} characters.",
+    "contact.form.tooLong": "Use at most {max} characters.",
 
     "article.byline.prefix": "By",
     "article.end": "End",

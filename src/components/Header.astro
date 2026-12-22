@@ -7,13 +7,10 @@ import ThemeToggle from "@/components/ThemeToggle.astro";
 
 interface Props {
   lang: Lang;
-  /** Explicit URL of the translated counterpart (for entry pages). */
-  altLangHref?: string;
-  /** When false, switcher renders disabled (entry has no translation in target lang). */
-  altLangAvailable?: boolean;
+  altLangHref: string | null;
 }
 
-const { lang, altLangHref, altLangAvailable = true } = Astro.props;
+const { lang, altLangHref } = Astro.props;
 const t = useTranslations(lang);
 const brandName = "ELIAS ABLAN";
 
@@ -70,11 +67,7 @@ const links = [
   </nav>
 
   <div class="ml-auto flex items-stretch gap-2">
-    <LanguageSwitcher
-      lang={lang}
-      altUrl={altLangHref}
-      available={altLangAvailable}
-    />
+    <LanguageSwitcher lang={lang} href={altLangHref} />
     <ThemeToggle lang={lang} />
     <a
       href={`/${lang}/#contact`}

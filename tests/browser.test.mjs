@@ -270,3 +270,77 @@ test("missing pages return a localized HTTP 404", async () => {
     await page.close();
   }
 });
+
+test("contact validation stays localized and sends only valid submissions", async () => {
+  const page = await browser.newPage({ baseURL });
+  const submissions = [];
+
+  try {
+    await page.route("**/api/contact", async (route) => {
+      submissions.push(route.request().postDataJSON());
+      await route.fulfill({ json: { ok: true } });
+    });
+
+    assert.equal((await page.goto("/en/")).status(), 200);
+    const form = page.locator("#contact-form");
+    const name = form.locator('[name="name"]');
+    const email = form.locator('[name="email"]');
+    const subject = form.locator('[name="subject"]');
+    const message = form.locator('[name="message"]');
+    const submit = form.locator('button[type="submit"]');
+
+    await submit.click();
+    assert.equal(await name.getAttribute("aria-invalid"), "true");
+    assert.equal(
+      await form.locator("#contact-name-error").textContent(),
+      "This field is required.",
+    );
+    assert.equal(
+      await page.evaluate(() => document.activeElement?.id),
+      "contact-name",
+    );
+
+    await name.fill(" Reader ");
+    await email.fill("reader..name@example.com");
+    await subject.fill("x".repeat(161));
+    await message.fill("A valid message.");
+    await submit.click();
+    assert.equal(
+      await form.locator("#contact-email-error").textContent(),
+      "Invalid email address.",
+    );
+    assert.equal(
+      await form.locator("#contact-subject-error").textContent(),
+      "Use at most 160 characters.",
+    );
+    assert.equal(submissions.length, 0);
+
+    await email.fill("reader@example.com");
+    await subject.fill(" A subject ");
+    assert.equal(await subject.getAttribute("aria-invalid"), "false");
+    await submit.click();
+    await form.locator('[data-status][data-state="success"]').waitFor();
+    assert.equal(await name.inputValue(), "");
+    assert.deepEqual(submissions, [
+      {
+        name: "Reader",
+        email: "reader@example.com",
+        subject: "A subject",
+        message: "A valid message.",
+        lang: "en",
+        website: "",
+      },
+    ]);
+
+    await page.getByRole("link", { name: "Cambiar a español" }).click();
+    await page.waitForURL("**/es/");
+    await submit.click();
+    assert.equal(
+      await form.locator("#contact-name-error").textContent(),
+      "Este campo es obligatorio.",
+    );
+    assert.equal(submissions.length, 1);
+  } finally {
+    await page.close();
+  }
+});

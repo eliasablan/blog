@@ -3,10 +3,10 @@ import { getCollection } from "astro:content";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import ProjectCard from "@/components/ProjectCard.astro";
 import SectionHead from "@/components/SectionHead.astro";
-import { useTranslations, filterByLang, type Lang } from "@/i18n/utils";
+import { useTranslations, type Lang } from "@/i18n/utils";
 import { sectionSlugs } from "@/i18n/routes";
 import { kindLabels, kindSlugs } from "@/i18n/kinds";
-import { isPublished, sortProjectsByRecent } from "@/lib/content";
+import { publishedProjects } from "@/lib/content";
 
 export function getStaticPaths() {
   return (["en", "es"] as const).map((lang) => ({
@@ -17,9 +17,7 @@ export function getStaticPaths() {
 const lang = Astro.params.lang as Lang;
 const t = useTranslations(lang);
 
-const projects = filterByLang(await getCollection("portfolio"), lang)
-  .filter(isPublished)
-  .sort(sortProjectsByRecent);
+const projects = publishedProjects(await getCollection("portfolio"), lang);
 
 const groups = kindSlugs
   .map((kind) => ({

@@ -2,8 +2,8 @@
 import type { CollectionEntry } from "astro:content";
 import Button from "@/components/starwind/Button.astro";
 import type { Lang } from "@/i18n/ui";
-import { splitEntryId } from "@/i18n/utils";
-import { sectionPath } from "@/i18n/routes";
+import { entryPath } from "@/i18n/routes";
+import { splitEntryId } from "@/lib/content";
 import { tagLabels, tagPath } from "@/i18n/tags";
 
 interface Props {
@@ -13,7 +13,7 @@ interface Props {
 
 const { post, lang } = Astro.props;
 const { slug } = splitEntryId(post.id);
-const href = `${sectionPath(lang, "blog")}/${slug}`;
+const href = entryPath(lang, "blog", slug);
 const key = post.data.translationKey;
 
 const locale = lang === "es" ? "es-ES" : "en-US";

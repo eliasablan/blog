@@ -1,19 +1,11 @@
 import type { Lang } from "./ui";
 
-export const serviceSlugs = [
-  "websites",
-  "web-apps",
-  "hosting",
-  "it-servers",
-  "business-systems",
-] as const;
-
-export type ServiceSlug = (typeof serviceSlugs)[number];
-
 /** Where a card's proof line points: the Tanques Australianos Client work page, or the Projects index. */
-export type ServiceLinkTarget = "tanques" | "projects";
+type ServiceLinkTarget = "tanques" | "projects";
 
 interface Service {
+  slug: string;
+  homeBlurb: Record<Lang, string>;
   title: Record<Lang, string>;
   summary: Record<Lang, string>;
   items: Record<Lang, string[]>;
@@ -23,11 +15,16 @@ interface Service {
 }
 
 /** No prices anywhere: Services are priced on request (GLOSSARY.md). */
-export const services: Record<ServiceSlug, Service> = {
-  websites: {
+export const services: Service[] = [
+  {
+    slug: "websites",
     title: {
       es: "Páginas web y tiendas en línea",
       en: "Websites & online stores",
+    },
+    homeBlurb: {
+      es: "Pensados para buscadores, con un editor de contenido que manejas tú.",
+      en: "Built for search, with a CMS you can edit yourself.",
     },
     summary: {
       es: "Un sitio que vende, aparece en Google y que tú mismo puedes editar. Catálogo, formulario de cotización, SEO y un CMS, o una tienda en Shopify cuando conviene más.",
@@ -53,8 +50,13 @@ export const services: Record<ServiceSlug, Service> = {
       },
     },
   },
-  "web-apps": {
+  {
+    slug: "web-apps",
     title: { es: "Aplicaciones web", en: "Web apps" },
+    homeBlurb: {
+      es: "Software a la medida de tu negocio, o un sistema que ya tengo construido y adapto a tu marca.",
+      en: "Custom software for your business, or a system I've already built, branded for you.",
+    },
     summary: {
       es: "Software a la medida de cómo trabaja tu negocio, publicado y funcionando en internet.",
       en: "Custom software shaped around how your business works, live on the internet.",
@@ -79,8 +81,13 @@ export const services: Record<ServiceSlug, Service> = {
       },
     },
   },
-  hosting: {
+  {
+    slug: "hosting",
     title: { es: "Hosting y mantenimiento", en: "Hosting & maintenance" },
+    homeBlurb: {
+      es: "Publico, monitoreo, actualizo y respaldo lo que construyo, en servidores que administro yo.",
+      en: "I deploy, monitor, update and back up what I build, on servers I run.",
+    },
     summary: {
       es: "Lo publico, lo vigilo, lo actualizo y le hago respaldos. Tienes una sola persona a quien llamar cuando algo falla.",
       en: "I deploy it, watch it, update it and back it up. You get one person to call when something breaks.",
@@ -94,8 +101,13 @@ export const services: Record<ServiceSlug, Service> = {
       en: "A monthly fee, agreed up front.",
     },
   },
-  "it-servers": {
+  {
+    slug: "it-servers",
     title: { es: "Informática y servidores", en: "IT & servers" },
+    homeBlurb: {
+      es: "Redes de oficina, Windows Server y Linux, instalados y administrados.",
+      en: "Office networks, Windows Server and Linux, set up and administered.",
+    },
     summary: {
       es: "Redes de oficina, dominios con Windows Server y servidores y equipos Linux, instalados y administrados.",
       en: "Office networks, Windows Server domains, and Linux servers and workstations, set up and administered.",
@@ -109,8 +121,13 @@ export const services: Record<ServiceSlug, Service> = {
       en: "I rebuilt a small company's office network on Windows Server 2025.",
     },
   },
-  "business-systems": {
+  {
+    slug: "business-systems",
     title: { es: "Sistemas de negocio", en: "Business systems" },
+    homeBlurb: {
+      es: "NetSuite y SuiteScript, integraciones y automatizaciones entre las herramientas que ya usas.",
+      en: "NetSuite and SuiteScript, plus integrations and automations between the tools you already use.",
+    },
     summary: {
       es: "Personalizaciones en NetSuite con SuiteScript, integraciones entre los sistemas que ya usas y automatizaciones para el trabajo repetitivo.",
       en: "NetSuite customizations with SuiteScript, integrations between the systems you already use, and automations for repetitive work.",
@@ -124,7 +141,7 @@ export const services: Record<ServiceSlug, Service> = {
       en: "Four years as a NetSuite developer at Kavak.",
     },
   },
-};
+];
 
 /** How a project works. Written to set scope up front (see anti-persona in .agents/product-marketing.md). */
 export const processSteps: {
