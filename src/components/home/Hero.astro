@@ -1,83 +1,112 @@
 ---
+import HeroPixelRain from "./HeroPixelRain.astro";
 import type { Lang } from "@/i18n/ui";
 import { useTranslations } from "@/i18n/utils";
 import { sectionPath } from "@/i18n/routes";
-import HomeScene from "./HomeScene.astro";
+
 interface Props {
   lang: Lang;
 }
+
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 ---
 
-<section>
-  <div class="identity site-container">
-    <div>
-      <p class="role">{t("home.hero.eyebrow")}</p>
-      <h1 class="display-heading">{t("home.hero.head")}</h1>
-    </div>
-    <div class="intro">
-      <p>{t("home.hero.tail")}</p>
-      <div class="actions">
-        <a class="button button-primary" href={`/${lang}/#contact`}
-          >{t("home.hero.cta.contact")}</a
+<section class="hero">
+  <HeroPixelRain />
+  <div
+    class="col font-mono text-[13px] leading-normal tracking-[0.02em] text-foreground uppercase"
+  >
+    <h1
+      class="rise mb-0 font-pixel text-[clamp(26px,3.5vw,42px)] leading-[1.12] font-bold tracking-[0.01em] text-balance"
+      style="--i:1"
+    >
+      {t("home.hero.head")}
+    </h1>
+    <p
+      class="rise mt-4.5 mb-0 max-w-[34em] text-base leading-[1.65] text-tx-secondary normal-case"
+      style="--i:2"
+    >
+      {t("home.hero.tail")}
+    </p>
+
+    <div class="rule-dots rise mt-7" style="--i:3" aria-hidden="true"></div>
+    <p class="rise mt-2.5 mb-0 text-xs tracking-[0.06em]" style="--i:3">
+      Caracas, Venezuela
+    </p>
+
+    <div class="actions rise mt-7" style="--i:4">
+      <a
+        href={`/${lang}/#contact`}
+        class="cta dith-bar h-[calc(var(--cell)*5)] gap-4 pl-6 text-[13px] font-bold tracking-[0.08em]"
+      >
+        {t("home.hero.cta.contact")}
+        <span class="slashes ml-auto pr-1 opacity-60" aria-hidden="true"
+          >///</span
         >
-        <a class="link" href={sectionPath(lang, "projects")}
-          >{t("home.hero.cta.projects")} <span aria-hidden="true">↗</span></a
-        >
-      </div>
+        <span class="dith" aria-hidden="true"></span>
+      </a>
+      <a
+        href={sectionPath(lang, "projects")}
+        class="quiet text-xs tracking-[0.08em] text-foreground decoration-current decoration-dotted underline-offset-[6px]"
+        >{t("home.hero.cta.projects")}</a
+      >
     </div>
   </div>
-  <HomeScene scene="Marea" />
 </section>
 
 <style>
-  .identity {
+  .hero {
+    position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
-    gap: 1.5rem;
-    align-items: end;
-    padding-block: clamp(4rem, 7vw, 8rem) 2vw;
+    place-items: center;
+    min-height: 520px;
+    padding: 108px 36px 64px;
   }
-  .role {
-    color: var(--tx-secondary);
-    font-size: 0.9375rem;
-    margin-bottom: 1.25rem;
-  }
-  .role::before {
-    content: "";
-    display: inline-block;
-    background: var(--accent);
-    width: 0.44rem;
-    height: 0.44rem;
-    border-radius: 50%;
-    margin-right: 0.65rem;
-    vertical-align: middle;
-  }
-  h1 {
-    font-size: clamp(3rem, 9.9vw, 10.875rem);
-    line-height: 1.06;
-  }
-  .intro {
-    max-width: 36ch;
-    color: var(--tx-secondary);
-    font-size: clamp(1.0625rem, 1.45vw, 1.5rem);
-    line-height: 1.45;
+  .col {
+    position: relative;
+    width: min(100%, 610px);
   }
   .actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem 1.25rem;
-    margin-top: 1.25rem;
+    gap: 16px 22px;
   }
-  @media (max-width: 760px) {
-    .identity {
-      grid-template-columns: 1fr;
-      padding-block: 3.375rem 1rem;
+  .cta {
+    --dith-color: #942822;
+    --dith-text: #fffcf0;
+  }
+  .cta .slashes {
+    transition: opacity 150ms ease-out;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cta:hover .slashes {
+      opacity: 1;
     }
-    h1 {
-      font-size: clamp(3rem, 15vw, 6rem);
+    .quiet:hover {
+      text-decoration-style: solid;
+    }
+  }
+  @media (width < 600px) {
+    .hero {
+      padding: 84px 32px 64px;
+    }
+  }
+
+  .rise {
+    animation: rise 300ms cubic-bezier(0.23, 1, 0.32, 1) both;
+    animation-delay: calc(var(--i, 0) * 60ms);
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rise {
+      animation: none;
     }
   }
 </style>

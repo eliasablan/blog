@@ -11,18 +11,16 @@ export const sectionSlugs = {
     projects: "proyectos",
     services: "servicios",
     about: "sobre-mi",
-    contact: "contacto",
   },
   en: {
     blog: "blog",
     projects: "projects",
     services: "services",
     about: "about",
-    contact: "contact",
   },
 } as const satisfies Record<Lang, Record<Section, string>>;
 
-export type Section = "blog" | "projects" | "services" | "about" | "contact";
+export type Section = "blog" | "projects" | "services" | "about";
 
 /** Build a localized section URL: sectionPath('es', 'projects') → '/es/proyectos' */
 export function sectionPath(lang: Lang, section: Section): string {

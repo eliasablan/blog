@@ -15,181 +15,132 @@ interface Props {
 
 const { lang, altLangHref, altLangAvailable = true } = Astro.props;
 const t = useTranslations(lang);
-const pathname = Astro.url.pathname.replace(/\/$/, "");
 
 const links = [
   { href: sectionPath(lang, "services"), label: t("nav.services") },
-  {
-    href: sectionPath(lang, "projects"),
-    label: t("nav.projects"),
-    hasDetails: true,
-  },
-  { href: sectionPath(lang, "blog"), label: t("nav.blog"), hasDetails: true },
+  { href: sectionPath(lang, "projects"), label: t("nav.projects") },
+  { href: sectionPath(lang, "blog"), label: t("nav.blog") },
   { href: sectionPath(lang, "about"), label: t("nav.about") },
-  { href: sectionPath(lang, "contact"), label: t("nav.contact") },
 ];
 ---
 
-<header class="site-header grain">
-  <div class="site-container header-content">
-    <a href={`/${lang}/`} class="brand" aria-label={t("nav.home")}>
-      ea<span>.</span>
-    </a>
+<header
+  class="grain sticky top-0 z-50 flex flex-wrap items-center gap-x-3 gap-y-6 border-b border-dotted border-ink bg-background px-3 py-4 font-mono text-xs uppercase [view-transition-name:site-header] sm:gap-x-6 sm:px-[clamp(20px,4vw,40px)]"
+>
+  <a
+    href={`/${lang}/`}
+    class="boxhead font-pixel text-[13px] leading-none font-bold whitespace-nowrap text-foreground no-underline max-sm:size-(--control-h) sm:text-[15px] sm:[&>*]:px-3"
+    aria-label="EA · ELIAS ABLAN"
+    data-brand-link
+  >
+    <span
+      class="text-lg font-extralight max-sm:justify-center max-sm:bg-ink max-sm:p-0 max-sm:text-paper sm:text-base"
+      aria-hidden="true">EA</span
+    >
+    <span class="box-fill relative tracking-[0.06em] max-sm:hidden">
+      <span class="invisible">ELIAS ABLAN</span>
+      <span
+        class="absolute inset-0 flex items-center justify-center"
+        data-brand-scramble
+        data-brand-text="ELIAS ABLAN">ELIAS ABLAN</span
+      >
+    </span>
+  </a>
 
+  <nav
+    class="order-last flex w-full flex-wrap justify-between gap-x-3 gap-y-1 sm:justify-start sm:gap-6 lg:order-none lg:w-auto lg:flex-1 lg:justify-end lg:gap-5.5"
+  >
     {
-      /* One settings group is visible at each breakpoint to match the tab order. */
+      links.map((link) => (
+        <a
+          href={link.href}
+          class="inline-flex whitespace-nowrap text-foreground no-underline decoration-current decoration-dotted underline-offset-5 [@media(hover:hover)_and_(pointer:fine)]:hover:underline"
+        >
+          <span class="text-primary" aria-hidden="true">
+            //
+          </span>
+          {link.label}
+        </a>
+      ))
     }
-    <div class="settings settings-mobile">
-      <LanguageSwitcher
-        lang={lang}
-        altUrl={altLangHref}
-        available={altLangAvailable}
-      />
-      <ThemeToggle lang={lang} />
-    </div>
+  </nav>
 
-    <nav>
-      {
-        links.map(({ href, label, hasDetails }) => {
-          const current =
-            pathname === href
-              ? "page"
-              : hasDetails && pathname.startsWith(`${href}/`)
-                ? "location"
-                : undefined;
-
-          return (
-            <a href={href} aria-current={current}>
-              {label}
-            </a>
-          );
-        })
-      }
-    </nav>
-
-    <div class="settings settings-desktop">
-      <LanguageSwitcher
-        lang={lang}
-        altUrl={altLangHref}
-        available={altLangAvailable}
-      />
-      <ThemeToggle lang={lang} />
-    </div>
+  <div class="ml-auto flex items-stretch gap-2">
+    <LanguageSwitcher
+      lang={lang}
+      altUrl={altLangHref}
+      available={altLangAvailable}
+    />
+    <ThemeToggle lang={lang} />
+    <a
+      href={`/${lang}/#contact`}
+      class="dith-bar h-(--control-h) gap-3 pl-4 font-bold [--dith-w:calc(var(--px)*12)] max-sm:[--dith-w:calc(var(--px)*8)]"
+    >
+      {t("nav.contact")}
+      <span class="dith" aria-hidden="true"></span>
+    </a>
   </div>
 </header>
 
-<style>
-  .site-header {
-    view-transition-name: site-header;
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    border-bottom: var(--hairline) solid var(--rule);
-    background-color: var(--paper);
+<script>
+  const CYCLES_PER_LETTER = 3;
+  const SHUFFLE_TIME = 35;
+  const CHARS = "!@#$%^&*():{};|,.<>/?";
+
+  const scrambleAllowed = window.matchMedia(
+    "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+  );
+
+  function wireBrandScramble() {
+    document.querySelectorAll("[data-brand-link]").forEach((link) => {
+      if (!(link instanceof HTMLElement) || link.dataset.wired === "1") return;
+      link.dataset.wired = "1";
+
+      const textEl = link.querySelector("[data-brand-scramble]");
+      if (!(textEl instanceof HTMLElement)) return;
+
+      const brandTextEl = textEl;
+      const text =
+        brandTextEl.dataset.brandText ?? brandTextEl.textContent ?? "";
+      let intervalId: number | undefined;
+
+      function stopScramble() {
+        if (intervalId) {
+          window.clearInterval(intervalId);
+          intervalId = undefined;
+        }
+        brandTextEl.textContent = text;
+      }
+
+      function scramble() {
+        if (!scrambleAllowed.matches) return;
+        stopScramble();
+
+        let pos = 0;
+        intervalId = window.setInterval(() => {
+          brandTextEl.textContent = text
+            .split("")
+            .map((_char, index) => {
+              if (pos / CYCLES_PER_LETTER > index) return text[index];
+
+              const randomCharIndex = Math.floor(Math.random() * CHARS.length);
+              return CHARS[randomCharIndex];
+            })
+            .join("");
+
+          pos++;
+
+          if (pos >= text.length * CYCLES_PER_LETTER) {
+            stopScramble();
+          }
+        }, SHUFFLE_TIME);
+      }
+
+      link.addEventListener("mouseenter", scramble);
+      link.addEventListener("mouseleave", stopScramble);
+    });
   }
 
-  .header-content,
-  .settings,
-  nav {
-    display: flex;
-    align-items: center;
-  }
-
-  .header-content {
-    min-height: 5.5rem;
-    gap: clamp(1rem, 3vw, 2.5rem);
-  }
-
-  .brand,
-  nav a {
-    display: inline-flex;
-    min-height: 2.75rem;
-    align-items: center;
-    color: var(--ink);
-    text-decoration: none;
-    white-space: nowrap;
-  }
-
-  .brand {
-    min-width: 2.75rem;
-    font: 200 2.5rem / 1 var(--font-display);
-    letter-spacing: -0.08em;
-  }
-
-  .brand span {
-    color: var(--accent);
-  }
-
-  .settings {
-    gap: 0.5rem;
-  }
-
-  .settings :global(svg) {
-    color: var(--accent);
-  }
-
-  .settings-mobile {
-    display: none;
-  }
-
-  nav {
-    margin-inline-start: auto;
-    gap: clamp(1rem, 2.5vw, 2.5rem);
-    font-size: 0.9375rem;
-  }
-
-  nav a[aria-current] {
-    color: var(--accent);
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .brand:hover,
-    nav a:hover {
-      color: var(--accent);
-    }
-
-    nav a:hover {
-      text-decoration: underline;
-      text-underline-offset: 0.25em;
-    }
-  }
-
-  @media (width < 46rem) {
-    .header-content {
-      flex-wrap: wrap;
-      gap: 0.25rem 1rem;
-      padding-block: 0.5rem 0.25rem;
-    }
-
-    .brand {
-      font-size: 2rem;
-    }
-
-    .settings-mobile {
-      display: flex;
-      margin-inline-start: auto;
-    }
-
-    .settings-desktop {
-      display: none;
-    }
-
-    nav {
-      margin-inline-start: 0;
-      flex: 1 1 100%;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      column-gap: 0.25rem;
-      font-size: 0.8125rem;
-    }
-  }
-
-  @media (width < 20rem), (max-height: 30rem) {
-    .site-header {
-      position: static;
-    }
-  }
-</style>
+  wireBrandScramble();
+  document.addEventListener("astro:page-load", wireBrandScramble);
+</script>

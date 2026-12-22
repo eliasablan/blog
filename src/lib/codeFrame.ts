@@ -16,10 +16,7 @@ export function codeFrameLabel(
   return title ? { lang: label, title } : { lang: label };
 }
 
-/** Syntax theme in ink tints only. Colours are the --code-* tokens from
- *  article.css, so both modes come for free; weight and style, not hue, tell
- *  tokens apart: bold keywords, italic comments, softer strings and
- *  punctuation. */
+/** Syntax colours follow the active Flexoki palette through CSS tokens. */
 export const inkTheme = {
   name: "ink",
   type: "light",
@@ -35,7 +32,7 @@ export const inkTheme = {
     },
     {
       scope: ["keyword", "storage", "keyword.operator.new"],
-      settings: { foreground: "var(--code-fg)", fontStyle: "bold" },
+      settings: { foreground: "var(--code-keyword)", fontStyle: "bold" },
     },
     {
       scope: ["string", "string punctuation.definition.string"],
@@ -60,7 +57,8 @@ const el = (
   children,
 });
 
-/** Wraps highlighted code in a figure captioned with its language and file name. */
+/** Wraps each highlighted <pre> in a figure whose caption is the header:
+ *  an ink label (//TS) dissolving into a dither edge, then the file name. */
 export const codeFrame: Transformer = {
   name: "code-frame",
   root(root) {
@@ -71,7 +69,10 @@ export const codeFrame: Transformer = {
       this.options.meta?.__raw,
     );
     const head = el("figcaption", "code-head", [
-      el("span", "code-lang", [{ type: "text", value: lang }]),
+      el("span", "code-lang dith-bar", [
+        { type: "text", value: lang },
+        el("span", "dith", [], { ariaHidden: "true" }),
+      ]),
       ...(title
         ? [el("span", "code-title", [{ type: "text", value: title }])]
         : []),

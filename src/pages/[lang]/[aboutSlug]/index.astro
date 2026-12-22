@@ -139,33 +139,61 @@ const labels = {
   links: { es: "CV y enlaces", en: "CV & links" },
   cv: { es: "Descargar CV (PDF)", en: "Download CV (PDF)" },
 };
+
+const boxhead =
+  "boxhead mt-14 mb-6 grid-cols-[auto_1fr] font-mono text-xs font-bold tracking-[0.08em] uppercase";
 ---
 
 <BaseLayout title={copy.title[lang]} description={copy.description[lang]}>
-  <article class="site-container about">
-    <header class="about-intro">
-      <p class="about-kicker">
-        {copy.eyebrow[lang]}
-        <span>{copy.place[lang]}</span>
-      </p>
-      <h1>{copy.heading[lang]}</h1>
-      <div class="biography">
-        {copy.intro[lang].map((paragraph) => <p>{paragraph}</p>)}
-      </div>
-    </header>
+  <article
+    class="mx-auto max-w-170 px-8 pt-14 pb-24 max-[600px]:px-5 max-[600px]:pt-10 max-[600px]:pb-16"
+  >
+    <div
+      class="boxhead grid-cols-[auto_1fr_auto] font-mono text-xs font-bold tracking-[0.08em] text-foreground uppercase"
+    >
+      <span class="font-normal" aria-hidden="true">//</span>
+      <p class="box-fill m-0 leading-[1.25]">{copy.eyebrow[lang]}</p>
+      <span class="font-normal max-[600px]:hidden">{copy.place[lang]}</span>
+    </div>
+
+    <h1
+      class="mt-9 mb-8 font-pixel text-[clamp(26px,3.5vw,42px)] leading-[1.12] font-bold tracking-[0.01em] text-balance text-foreground"
+    >
+      {copy.heading[lang]}
+    </h1>
+
+    <div class="flex flex-col gap-6 text-lg leading-[1.7] text-foreground">
+      {copy.intro[lang].map((paragraph) => <p class="m-0">{paragraph}</p>)}
+    </div>
+
+    <div class="rule-dots mt-12" aria-hidden="true"></div>
 
     <section aria-labelledby="about-experience">
-      <h2 id="about-experience">{labels.experience[lang]}</h2>
-      <ol class="timeline">
+      <div class={boxhead}>
+        <span class="font-normal" aria-hidden="true">//01</span>
+        <h2 id="about-experience" class="box-fill m-0 text-xs font-bold">
+          {labels.experience[lang]}
+        </h2>
+      </div>
+      <ol class="timeline m-0 list-none p-0">
         {
           experience.map((job) => (
-            <li>
-              <p class="date">{job.dates[lang]}</p>
-              <div>
-                <h3>{job.title[lang]}</h3>
-                {job.org && <p class="organization">{job.org[lang]}</p>}
-                <p>{job.body[lang]}</p>
-              </div>
+            <li class="relative pb-8 pl-6 last:pb-0">
+              <p class="m-0 font-mono text-xs font-bold tracking-[0.06em] text-foreground uppercase">
+                {job.dates[lang]}
+              </p>
+              <h3 class="mt-2 mb-0 font-serif text-[22px] leading-[1.3] font-semibold text-foreground">
+                {job.title[lang]}
+                {job.org && (
+                  <span class="font-mono text-xs font-normal tracking-[0.06em] text-tx-muted uppercase">
+                    {" "}
+                    · {job.org[lang]}
+                  </span>
+                )}
+              </h3>
+              <p class="mt-1 mb-0 text-[17px] leading-[1.6] text-tx-secondary">
+                {job.body[lang]}
+              </p>
             </li>
           ))
         }
@@ -173,13 +201,31 @@ const labels = {
     </section>
 
     <section aria-labelledby="about-stack">
-      <h2 id="about-stack">{labels.stack[lang]}</h2>
-      <dl class="skills">
+      <div class={boxhead}>
+        <span class="font-normal" aria-hidden="true">//02</span>
+        <h2 id="about-stack" class="box-fill m-0 text-xs font-bold">
+          {labels.stack[lang]}
+        </h2>
+      </div>
+      <dl class="m-0 flex flex-col gap-6">
         {
           skills.map((group) => (
             <div>
-              <dt>{group.label[lang]}</dt>
-              <dd>{group.items.map(itemText).join(" · ")}</dd>
+              <dt class="font-mono text-xs tracking-[0.12em] text-tx-secondary uppercase">
+                //{group.label[lang]}
+              </dt>
+              <dd class="m-0 mt-1.5 font-mono text-sm leading-[2] text-foreground">
+                {group.items.map((item, i) => (
+                  <span class="inline-flex items-baseline whitespace-nowrap">
+                    {itemText(item)}
+                    {i < group.items.length - 1 && (
+                      <span class="px-1 text-tx-muted" aria-hidden="true">
+                        ·
+                      </span>
+                    )}
+                  </span>
+                ))}
+              </dd>
             </div>
           ))
         }
@@ -187,138 +233,62 @@ const labels = {
     </section>
 
     <section aria-labelledby="about-links">
-      <h2 id="about-links">{labels.links[lang]}</h2>
+      <div class={boxhead}>
+        <span class="font-normal" aria-hidden="true">//03</span>
+        <h2 id="about-links" class="box-fill m-0 text-xs font-bold">
+          {labels.links[lang]}
+        </h2>
+      </div>
       <a
-        class="cv-link"
         href={cvUrl(lang)}
         target="_blank"
-        rel="noopener noreferrer">{labels.cv[lang]}</a
+        rel="noopener noreferrer"
+        class="dith-bar h-[calc(var(--cell)*5)] gap-4 pl-6 font-mono text-[13px] font-bold tracking-[0.08em] whitespace-nowrap uppercase"
       >
-      <div class="profile-links">
+        {labels.cv[lang]}
+        <span class="ml-auto pr-1 opacity-60" aria-hidden="true">///</span>
+        <span class="dith" aria-hidden="true"></span>
+      </a>
+      <div class="mt-6 flex flex-wrap gap-3">
         <a
+          class="ctl px-4 tracking-[0.08em]"
           href="https://github.com/eliasablan"
           target="_blank"
           rel="noopener noreferrer">GitHub</a
         >
         <a
+          class="ctl px-4 tracking-[0.08em]"
           href="https://www.linkedin.com/in/eliasablan"
           target="_blank"
           rel="noopener noreferrer">LinkedIn</a
         >
-        <a href="mailto:eliasablan93@gmail.com">Email</a>
+        <a
+          class="ctl px-4 tracking-[0.08em]"
+          href="mailto:eliasablan93@gmail.com">Email</a
+        >
       </div>
     </section>
+
+    <div class="rule-dots mt-14" aria-hidden="true"></div>
+    <p
+      class="mt-2.5 mb-0 font-mono text-xs tracking-[0.06em] text-foreground uppercase"
+    >
+      {copy.place[lang]}
+    </p>
   </article>
 </BaseLayout>
 
 <style>
-  .about {
-    padding: clamp(4rem, 8vw, 8rem) 0 7rem;
-    overflow-wrap: anywhere;
-  }
-  .about-kicker {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    color: var(--tx-secondary);
-    font-size: 0.875rem;
-  }
-  h1 {
-    margin: 2rem 0 3rem;
-    font-family: var(--font-display);
-    font-weight: 200;
-    font-size: clamp(3rem, 8vw, 6rem);
-    line-height: 1.05;
-  }
-  .biography,
-  .timeline li > div,
-  .skills dd,
-  section > p {
-    max-width: var(--measure);
-  }
-  p {
-    line-height: 1.7;
-  }
-  .biography p + p {
-    margin-top: 1.4rem;
-  }
-  section {
-    border-top: 1px solid var(--rule);
-    margin-top: 5rem;
-    padding-top: 1.5rem;
-  }
-  h2 {
-    font-family: var(--font-display);
-    font-size: clamp(1.5rem, calc(1.15rem + 4vw), 3rem);
-    font-weight: 200;
-    margin: 0 0 2.5rem;
-  }
-  h3 {
-    font-size: 1.2rem;
-    font-weight: 600;
-    margin: 0;
-  }
   .timeline {
-    list-style: none;
-    padding: 0;
-    margin: 0;
+    border-left: 1px dotted var(--ink);
   }
-  .timeline li {
-    display: grid;
-    grid-template-columns: 12rem 1fr;
-    gap: 1.5rem;
-    padding: 0 0 2.5rem;
-  }
-  .timeline p {
-    margin: 0.5rem 0 0;
-  }
-  .timeline .date,
-  .organization,
-  dt {
-    color: var(--tx-secondary);
-  }
-  .timeline .date {
-    margin: 0;
-    font-size: 0.875rem;
-  }
-  .skills {
-    margin: 0;
-  }
-  .skills div {
-    display: grid;
-    grid-template-columns: 12rem 1fr;
-    gap: 1.5rem;
-    padding: 1rem 0;
-    border-top: 1px solid var(--rule);
-  }
-  dd {
-    margin: 0;
-    line-height: 1.7;
-  }
-  .cv-link {
-    display: inline-block;
-    font-size: 1.25rem;
-  }
-  .profile-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.5rem;
-    margin-top: 2rem;
-  }
-  @media (max-width: 600px) {
-    .about {
-      padding-top: 3rem;
-    }
-    .about-kicker {
-      flex-wrap: wrap;
-    }
-    .timeline li,
-    .skills div {
-      grid-template-columns: 1fr;
-      gap: 0.5rem;
-    }
-    section {
-      margin-top: 3.5rem;
-    }
+  .timeline > li::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -5px;
+    width: 9px;
+    height: 9px;
+    background: var(--ink);
   }
 </style>
