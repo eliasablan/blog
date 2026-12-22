@@ -15,6 +15,7 @@ interface Props {
 
 const { lang, altLangHref, altLangAvailable = true } = Astro.props;
 const t = useTranslations(lang);
+const brandName = "ELIAS ABLAN";
 
 const links = [
   { href: sectionPath(lang, "services"), label: t("nav.services") },
@@ -26,36 +27,27 @@ const links = [
 
 <header
   class="grain sticky top-0 z-50 flex flex-wrap items-center gap-x-3 gap-y-6 border-b border-dotted border-ink bg-background px-3 py-4 font-mono text-xs uppercase [view-transition-name:site-header] sm:gap-x-6 sm:px-[clamp(20px,4vw,40px)]"
+  data-site-header
 >
   <a
     href={`/${lang}/`}
-    class="boxhead font-pixel text-[13px] leading-none font-bold whitespace-nowrap text-foreground no-underline max-sm:size-(--control-h) sm:text-[15px] sm:[&>*]:px-3"
-    aria-label="EA · ELIAS ABLAN"
+    class="relative grid h-(--control-h) shrink-0 place-items-center bg-primary font-pixel text-[15px] leading-none font-bold tracking-[0.06em] whitespace-nowrap text-[#fffcf0] no-underline max-sm:w-(--control-h) sm:px-3 dark:text-paper"
+    aria-label={`EA · ${brandName}`}
     data-brand-link
   >
     <span
-      class="max-sm:justify-center max-sm:bg-ink max-sm:p-0 max-sm:text-paper"
+      class="text-[22px] leading-none tracking-normal sm:hidden"
+      aria-hidden="true"
+      data-brand-monogram>EA</span
     >
-      <svg
-        aria-hidden="true"
-        class="h-3.5 w-6"
-        viewBox="2 5 12 7"
-        shape-rendering="crispEdges"
-      >
-        <path
-          fill="currentColor"
-          fill-rule="evenodd"
-          d="M2 5h5v1H3v2h3v1H3v2h4v1H2z M10 5h3v1h1v6h-1V9h-3v3H9V6h1z M10 6v2h3V6z"
-        ></path>
-      </svg>
-    </span>
-    <span class="box-fill relative tracking-[0.06em] max-sm:hidden">
-      <span class="invisible">ELIAS ABLAN</span>
-      <span
-        class="absolute inset-0 flex items-center justify-center"
-        data-brand-scramble
-        data-brand-text="ELIAS ABLAN">ELIAS ABLAN</span
-      >
+    <span class="invisible hidden sm:block" aria-hidden="true">{brandName}</span
+    >
+    <span
+      class="pointer-events-none absolute inset-0 hidden items-center justify-center overflow-hidden sm:flex"
+      aria-hidden="true"
+      data-brand-scramble
+    >
+      {brandName}
     </span>
   </a>
 
@@ -94,6 +86,24 @@ const links = [
   </div>
 </header>
 
+<style>
+  @media (width < 40rem) {
+    header {
+      transition: transform 160ms var(--ease-out);
+    }
+
+    header[data-upper-hidden]:not(:has(:focus-visible)) {
+      transform: translateY(calc(-1 * var(--upper-row-offset)));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    header {
+      transition: none;
+    }
+  }
+</style>
+
 <script>
   const CYCLES_PER_LETTER = 3;
   const SHUFFLE_TIME = 35;
@@ -112,8 +122,7 @@ const links = [
       if (!(textEl instanceof HTMLElement)) return;
 
       const brandTextEl = textEl;
-      const text =
-        brandTextEl.dataset.brandText ?? brandTextEl.textContent ?? "";
+      const text = brandTextEl.textContent.trim();
       let intervalId: number | undefined;
 
       function stopScramble() {
@@ -125,7 +134,8 @@ const links = [
       }
 
       function scramble() {
-        if (!scrambleAllowed.matches) return;
+        if (!scrambleAllowed.matches || !brandTextEl.getClientRects().length)
+          return;
         stopScramble();
 
         let pos = 0;
@@ -155,4 +165,47 @@ const links = [
 
   wireBrandScramble();
   document.addEventListener("astro:page-load", wireBrandScramble);
+
+  const narrowHeader = window.matchMedia("(width < 40rem)");
+  let siteHeader: HTMLElement | null;
+  let lastScrollY = 0;
+
+  function resetHeaderScroll() {
+    siteHeader = document.querySelector<HTMLElement>("[data-site-header]");
+    siteHeader?.removeAttribute("data-upper-hidden");
+    lastScrollY = Math.max(0, window.scrollY);
+  }
+
+  function updateHeaderOnScroll() {
+    if (!siteHeader || !narrowHeader.matches) return;
+
+    const scrollY = Math.max(0, window.scrollY);
+    if (scrollY > document.documentElement.scrollHeight - window.innerHeight)
+      return;
+
+    const delta = scrollY - lastScrollY;
+    if (scrollY > 0 && Math.abs(delta) < 6) return;
+    lastScrollY = scrollY;
+
+    if (scrollY === 0 || delta < 0) {
+      siteHeader.removeAttribute("data-upper-hidden");
+      return;
+    }
+    if (siteHeader.hasAttribute("data-upper-hidden")) return;
+
+    const nav = siteHeader.querySelector("nav");
+    if (!nav || scrollY < nav.offsetTop) return;
+
+    const padding = parseFloat(getComputedStyle(siteHeader).paddingTop);
+    siteHeader.style.setProperty(
+      "--upper-row-offset",
+      `${nav.offsetTop - padding}px`,
+    );
+    siteHeader.setAttribute("data-upper-hidden", "");
+  }
+
+  resetHeaderScroll();
+  document.addEventListener("astro:page-load", resetHeaderScroll);
+  narrowHeader.addEventListener("change", resetHeaderScroll);
+  window.addEventListener("scroll", updateHeaderOnScroll, { passive: true });
 </script>
