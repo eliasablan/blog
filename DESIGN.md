@@ -112,7 +112,8 @@ var(--ink)`. Padding `16px`; los controles miden `48px` (4 celdas).
   solo el nombre en Pixelify 15px desde `sm`. En modo ancho, el texto
   animado se superpone a una copia invisible del nombre que fija el ancho
   del botón. El scramble al hover requiere puntero fino y movimiento
-  normal. El favicon usa el mismo EA con un píxel rojo sobre papel Flexoki.
+  normal. El favicon usa el sello móvil con las letras EA en blanco cálido
+  sobre rojo Flexoki.
 - **Nav:** Space Mono 12px uppercase con prefijo `//` en `tx-muted`;
   hover → subrayado punteado con puntero fino. Bajo `lg` baja a su propia
   fila. Cada etiqueta permanece entera cuando la fila envuelve.

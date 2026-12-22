@@ -1,9 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
-  <path fill="#f2f0e5" d="M0 0h16v16H0z" />
-  <path
-    fill="#282726"
-    fill-rule="evenodd"
-    d="M2 5h5v1H3v2h3v1H3v2h4v1H2z M10 5h3v1h1v6h-1V9h-3v3H9V6h1z M10 6v2h3V6z"
-  />
-  <path fill="#af3029" d="M2 2h2v2H2z" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1440">
+  <rect width="1440" height="1440" fill="#af3029" />
+  <g fill="#fffcf0" transform="translate(117 1033.5) scale(1 -1)">
+    <path d="M149-11V74H61V552H149V638H453V552H542V416H414V501H188V381H365V246H188V125H414V211H542V74H453V-11Z" />
+    <path
+      transform="translate(603)"
+      d="M61-11V467H149V552H237V638H365V552H453V467H542V-11H414V160H188V-11ZM188 297H414V416H326V501H276V416H188Z"
+    />
+  </g>
 </svg>
