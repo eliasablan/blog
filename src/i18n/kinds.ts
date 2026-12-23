@@ -8,7 +8,7 @@ export type KindSlug = (typeof kindSlugs)[number];
 /** Plural labels, used as group headings. */
 export const kindLabels: Record<KindSlug, Record<Lang, string>> = {
   "client-work": { es: "Trabajo para clientes", en: "Client work" },
-  solution: { es: "Soluciones", en: "Solutions" },
+  solution: { es: "Demos", en: "Demos" },
   "side-project": { es: "Proyectos personales", en: "Side projects" },
 };
 

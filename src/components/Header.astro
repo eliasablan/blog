@@ -2,6 +2,7 @@
 import type { Lang } from "@/i18n/ui";
 import { useTranslations } from "@/i18n/utils";
 import { sectionPath } from "@/i18n/routes";
+import { servicesEnabled } from "@/lib/site-features";
 import LanguageSwitcher from "@/components/LanguageSwitcher.astro";
 import ThemeToggle from "@/components/ThemeToggle.astro";
 
@@ -15,7 +16,9 @@ const t = useTranslations(lang);
 const brandName = "ELIAS ABLAN";
 
 const links = [
-  { href: sectionPath(lang, "services"), label: t("nav.services") },
+  ...(servicesEnabled
+    ? [{ href: sectionPath(lang, "services"), label: t("nav.services") }]
+    : []),
   { href: sectionPath(lang, "projects"), label: t("nav.projects") },
   { href: sectionPath(lang, "blog"), label: t("nav.blog") },
   { href: sectionPath(lang, "about"), label: t("nav.about") },

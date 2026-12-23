@@ -19,22 +19,22 @@ const copy = {
     en: "About — Elías Ablán",
   },
   description: {
-    es: "Trayectoria de Elías Ablán, desarrollador full-stack en Caracas. Experiencia en desarrollo web, NetSuite e infraestructura de TI.",
-    en: "Work history of Elías Ablán, a full-stack developer in Caracas with experience in web development, NetSuite, and IT infrastructure.",
+    es: "Trayectoria de Elías Ablán en desarrollo web, integraciones con NetSuite y despliegue de aplicaciones.",
+    en: "Elías Ablán’s experience in web development, NetSuite integrations, and application deployment.",
   },
   eyebrow: { es: "Sobre mí", en: "About" },
   place: { es: "Caracas, Venezuela", en: "Caracas, Venezuela" },
   heading: { es: "Elías Ablán", en: "Elías Ablán" },
   intro: {
     es: [
-      "Empecé haciendo páginas en WordPress con un amigo. De aquel primer sitio recuerdo que logramos publicarlo, aunque hoy no sabría decir cómo configuramos el dominio. Vortex Robotics fue la primera empresa que me contrató como desarrollador web.",
-      "Mi segundo empleo fue en Kavak, donde trabajé cuatro años como desarrollador de NetSuite. Fue la etapa en la que más crecí como desarrollador. Ahí aprendí a trabajar en equipo sobre software que ya se usaba en producción.",
-      "Después de Kavak empecé a trabajar por mi cuenta. Al desplegar mis propios proyectos, fui aprendiendo a administrar servidores Linux, usar Docker y configurar DNS. También me metí más en redes y en los protocolos que intervienen cuando una aplicación se comunica con otros sistemas.",
+      "Me gusta entender cómo trabaja la gente antes de escribir código. En Kavak pasé cuatro años integrando NetSuite con otros sistemas que la empresa usaba a diario.",
+      "Al publicar mis propios proyectos, aprendí a configurar dominios, desplegar aplicaciones con Docker y administrar los servidores Linux donde corren. También empecé a interesarme más por las redes y por cómo se comunican las aplicaciones con otros sistemas.",
+      "En mi trabajo diario uso agentes de IA como Claude Code y Codex para explorar código, probar ideas y revisar cambios.",
     ],
     en: [
-      "I started out building WordPress sites with a friend. I remember getting our first site online, though I couldn’t tell you now how we set up the domain. Vortex Robotics was the first company to hire me as a web developer.",
-      "Kavak was my second employer. I spent four years there as a NetSuite developer, and it’s where I grew the most as a developer. I learned how a team ships changes to software people already rely on.",
-      "After Kavak, I started working independently. Deploying my own projects got me into running Linux servers, using Docker, and configuring DNS. I also went deeper into networking and the protocols applications use to communicate with other systems.",
+      "I like to understand how people work before I write code. I spent four years at Kavak integrating NetSuite with other systems the company used every day.",
+      "Putting my own projects online taught me how to configure domains, deploy apps with Docker, and run the Linux servers they live on. It also got me interested in networking and how applications talk to other systems.",
+      "In my day-to-day work, I use AI agents like Claude Code and Codex to explore code, try out ideas, and review changes.",
     ],
   },
 } as const;
@@ -57,8 +57,8 @@ const experience = [
     org: { es: "Kavak", en: "Kavak" },
     dates: { es: "dic. 2018–dic. 2022", en: "Dec 2018–Dec 2022" },
     body: {
-      es: "Creé y mantuve scripts User Event, Client, Scheduled, Portlet y RESTlet con SuiteScript. Integré NetSuite con otros sistemas y administré roles y permisos. También coordiné el trabajo del equipo de desarrollo y revisé código.",
-      en: "I built and maintained User Event, Client, Scheduled, Portlet, and RESTlet scripts in SuiteScript. I integrated NetSuite with other systems and managed roles and permissions. I also coordinated the development team’s work and reviewed code.",
+      es: "Escribí y mantuve scripts en SuiteScript e integré NetSuite con otros sistemas. Administré roles y permisos, coordiné el trabajo del equipo de desarrollo y revisé código.",
+      en: "I wrote and maintained SuiteScript code and integrated NetSuite with other systems. I managed roles and permissions, coordinated the development team’s work, and reviewed code.",
     },
   },
   {
@@ -69,75 +69,51 @@ const experience = [
     org: null,
     dates: { es: "desde dic. 2022", en: "Since Dec 2022" },
     body: {
-      es: "Para un fabricante de tanques construí un catálogo editable y un formulario de cotización. Para esa misma empresa renové la red de oficina con Windows Server y configuré el acceso remoto por VPN. Mi proyecto más reciente es Autosfront, una demo para negocios de carros a consignación en Caracas.",
-      en: "I built an editable catalog and quote request form for a tank manufacturer. For the same company, I rebuilt the office network with Windows Server and set up remote access over a VPN. My latest project is Autosfront, a demo for used-car consignment businesses in Caracas.",
+      es: "Para Tanques Australianos construí un catálogo con Next.js y Sanity que el equipo puede actualizar. También renové su red de oficina con Windows Server y configuré el acceso remoto por VPN. En Autosfront hice un catálogo público y un panel para gestionar carros a consignación.",
+      en: "For Tanques Australianos, I built a catalog with Next.js and Sanity that the team can update themselves. I also rebuilt their office network with Windows Server and set up remote access over a VPN. For Autosfront, I built a public catalog and a dashboard for managing consignment listings.",
     },
   },
 ];
 
 const skills = [
   {
-    label: { es: "Web", en: "Web" },
+    label: { es: "Desarrollo web", en: "Web development" },
     items: [
-      "Next.js",
-      "React",
       "TypeScript",
-      "Tailwind",
+      "React",
+      "Next.js",
       "Astro",
+      "Tailwind CSS",
+      "shadcn/ui",
+    ],
+  },
+  {
+    label: { es: "APIs y datos", en: "APIs and data" },
+    items: [
+      "Node.js",
+      "Express",
       "Hono",
       "tRPC",
+      "SQL",
       "PostgreSQL",
       "Drizzle",
-      "Supabase",
-      "Sanity",
-      "WebSockets",
-      "SEO",
     ],
+  },
+  {
+    label: { es: "Sistemas y contenido", en: "Systems and content" },
+    items: ["NetSuite", "SuiteScript", "Sanity", "Shopify"],
   },
   {
     label: { es: "Infraestructura", en: "Infrastructure" },
-    items: [
-      "Linux",
-      "Windows Server",
-      { es: "Redes", en: "Networks" },
-      { es: "Contenedores", en: "Containers" },
-      "Self-hosting",
-      "Cloudflare",
-    ],
-  },
-  {
-    label: { es: "Sistemas de negocio", en: "Business systems" },
-    items: [
-      "NetSuite",
-      "SuiteScript",
-      { es: "Integraciones", en: "Integrations" },
-      { es: "Automatizaciones", en: "Automations" },
-      "n8n",
-    ],
-  },
-  {
-    label: { es: "Flujo de trabajo con IA", en: "AI-assisted workflow" },
-    items: [
-      { es: "Desarrollo asistido por IA", en: "AI-assisted development" },
-      "OpenAI API",
-      "Claude",
-      "Codex",
-      "MCPs",
-      "Skills",
-      "Hermes",
-    ],
+    items: ["Linux", "Windows Server", "Docker", "Cloudflare", "Tailscale"],
   },
 ];
 
-// Proper nouns (Linux, Astro...) are plain strings; the rest carry both locales.
-const itemText = (item: string | { es: string; en: string }) =>
-  typeof item === "string" ? item : item[lang];
-
 const labels = {
   experience: { es: "Experiencia", en: "Experience" },
-  stack: { es: "Stack", en: "Stack" },
+  stack: { es: "Tecnologías", en: "Technologies" },
   links: { es: "CV y enlaces", en: "CV & links" },
-  cv: { es: "Descargar CV (PDF)", en: "Download CV (PDF)" },
+  cv: { es: "Descargar CV (PDF)", en: "Download résumé (PDF)" },
 };
 
 const boxhead =
@@ -217,7 +193,7 @@ const boxhead =
               <dd class="m-0 mt-1.5 font-mono text-sm leading-[2] text-foreground">
                 {group.items.map((item, i) => (
                   <span class="inline-flex items-baseline whitespace-nowrap">
-                    {itemText(item)}
+                    {item}
                     {i < group.items.length - 1 && (
                       <span class="px-1 text-tx-muted" aria-hidden="true">
                         ·

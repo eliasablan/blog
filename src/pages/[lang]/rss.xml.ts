@@ -17,7 +17,7 @@ export async function GET(context: APIContext) {
   const langCode = lang === "en" ? "en-US" : "es-ES";
 
   return rss({
-    title: "Elías Ablán — Blog",
+    title: `${t("blog.title")} — Elías Ablán`,
     description: t("blog.rss.description"),
     site: context.site!,
     items: posts.map((post) => ({

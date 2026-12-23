@@ -5,8 +5,10 @@ import { useTranslations, type Lang } from "@/i18n/utils";
 import { sectionSlugs, sectionPath, entryPath } from "@/i18n/routes";
 import { services, processSteps } from "@/i18n/services";
 import { whatsappUrl } from "@/lib/contact";
+import { servicesEnabled } from "@/lib/site-features";
 
 export function getStaticPaths() {
+  if (!servicesEnabled) return [];
   return (["en", "es"] as const).map((lang) => ({
     params: { lang, servicesSlug: sectionSlugs[lang].services },
   }));
@@ -145,7 +147,7 @@ const linkClass =
           rel="noopener noreferrer"
           class="ctl px-4 tracking-[0.08em] no-underline"
         >
-          {t("services.cta.whatsapp")}
+          {t("contact.whatsapp")}
         </a>
       </div>
     </section>

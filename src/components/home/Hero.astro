@@ -3,6 +3,7 @@ import HeroPixelRain from "./HeroPixelRain.astro";
 import type { Lang } from "@/i18n/ui";
 import { useTranslations } from "@/i18n/utils";
 import { sectionPath } from "@/i18n/routes";
+import { cvUrl } from "@/i18n/cv";
 
 interface Props {
   lang: Lang;
@@ -37,19 +38,21 @@ const t = useTranslations(lang);
 
     <div class="actions rise mt-7" style="--i:4">
       <a
-        href={`/${lang}/#contact`}
+        href={sectionPath(lang, "projects")}
         class="cta dith-bar h-[calc(var(--cell)*5)] gap-4 pl-6 text-[13px] font-bold tracking-[0.08em]"
       >
-        {t("home.hero.cta.contact")}
+        {t("home.hero.cta.projects")}
         <span class="slashes ml-auto pr-1 opacity-60" aria-hidden="true"
           >///</span
         >
         <span class="dith" aria-hidden="true"></span>
       </a>
       <a
-        href={sectionPath(lang, "projects")}
+        href={cvUrl(lang)}
+        target="_blank"
+        rel="noopener noreferrer"
         class="quiet text-xs tracking-[0.08em] text-foreground decoration-current decoration-dotted underline-offset-[6px]"
-        >{t("home.hero.cta.projects")}</a
+        >{t("home.hero.cta.cv")}</a
       >
     </div>
   </div>

@@ -2,11 +2,11 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Hero from "@/components/home/Hero.astro";
 import ServicesSection from "@/components/home/ServicesSection.astro";
-import AboutSection from "@/components/home/AboutSection.astro";
 import FeaturedProjects from "@/components/home/FeaturedProjects.astro";
 import FeaturedPosts from "@/components/home/FeaturedPosts.astro";
 import ContactSection from "@/components/home/ContactSection.astro";
 import { useTranslations, type Lang } from "@/i18n/utils";
+import { servicesEnabled } from "@/lib/site-features";
 
 export function getStaticPaths() {
   return [{ params: { lang: "en" } }, { params: { lang: "es" } }];
@@ -20,8 +20,7 @@ const t = useTranslations(lang);
   <Hero lang={lang} />
   <FeaturedProjects lang={lang} />
   <FeaturedPosts lang={lang} />
-  <AboutSection lang={lang} />
-  <ServicesSection lang={lang} />
+  {servicesEnabled && <ServicesSection lang={lang} />}
   <ContactSection lang={lang} />
   <div class="h-24 max-[600px]:h-16"></div>
 </BaseLayout>

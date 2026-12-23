@@ -9,44 +9,45 @@ export type Lang = keyof typeof languages;
 export const ui = {
   es: {
     "nav.services": "Servicios",
-    "nav.blog": "Blog",
+    "nav.blog": "Notas",
     "nav.projects": "Proyectos",
     "nav.about": "Sobre mí",
     "nav.contact": "Contacto",
 
-    "home.title": "Elías Ablán — Desarrollador full-stack en Caracas",
+    "home.title": "Elías Ablán — Desarrollador de software",
     "home.description":
-      "Elías Ablán, desarrollador full-stack en Caracas. Construyo, lanzo y mantengo sitios web, aplicaciones y servidores para negocios.",
+      "Soy Elías Ablán, desarrollador de software en Caracas. Llevo 10 años en desarrollo web. Aquí puedes ver mis proyectos, mi CV y mis notas.",
 
     "home.hero.eyebrow":
       "Desarrollador full-stack · sistemas e infraestructura",
-    "home.hero.head": "Hola, soy Elías Ablán.",
+    "home.hero.head": "Desarrollador de software",
     "home.hero.tail":
-      "Soy desarrollador full-stack en Caracas. Aquí comparto los proyectos web que he construido y escribo sobre las decisiones técnicas que tomé al hacerlos.",
-    "home.hero.cta.contact": "Escríbeme",
-    "home.hero.cta.projects": "Ver los proyectos",
+      "Soy Elías Ablán. Llevo 10 años trabajando en tecnología. He desarrollado aplicaciones web, integrado sistemas de negocio y administrado servidores y redes.",
+    "home.hero.cta.cv": "Ver mi CV",
+    "home.hero.cta.projects": "Ver proyectos",
 
     "home.services.title": "Servicios",
     "home.services.intro":
       "Trabajo en desarrollo web, hosting, infraestructura y sistemas de negocio.",
     "home.services.cta": "Ver todos los servicios",
-    "home.about.cta": "Más sobre mí",
-    "home.featured.posts.title": "Escritos",
-    "home.featured.posts.cta": "Ver todos los posts",
-    "home.featured.projects.title": "Trabajo destacado",
+    "home.featured.posts.title": "Notas recientes",
+    "home.featured.posts.cta": "Ver todas las notas",
+    "home.featured.projects.title": "Proyectos destacados",
     "home.featured.projects.cta": "Ver todos los proyectos",
     "home.contact.title": "Contacto",
 
-    "blog.title": "Blog",
-    "blog.intro": "Notas sobre lo que aprendo, construyo y rompo.",
-    "blog.empty": "Todavía no hay posts publicados.",
-    "blog.back": "← Volver al blog",
+    "blog.title": "Notas",
+    "blog.intro":
+      "Escribo sobre lo que aprendo al programar, desplegar aplicaciones y administrar servidores.",
+    "blog.empty": "Todavía no he publicado notas en español.",
+    "blog.back": "← Volver a las notas",
     "blog.readingTime": "min de lectura",
     "blog.rss.description":
-      "Notas sobre desarrollo web, proyectos y aprendizajes.",
+      "Notas de Elías Ablán sobre desarrollo web, despliegues y servidores.",
 
     "projects.title": "Proyectos",
-    "projects.intro": "Proyectos en los que he trabajado, agrupados por tipo.",
+    "projects.intro":
+      "He construido catálogos que un equipo puede actualizar, paneles para gestionar publicaciones y aplicaciones en tiempo real. Aquí puedes ver cómo los hice.",
     "projects.empty": "Todavía no hay proyectos publicados.",
     "projects.back": "← Volver a proyectos",
     "projects.repo": "Repositorio",
@@ -74,27 +75,25 @@ export const ui = {
     "services.closing":
       "Cuéntame qué necesita tu negocio para que podamos definir el alcance del trabajo.",
     "services.cta.contact": "Cuéntame sobre tu proyecto",
-    "services.cta.whatsapp": "O escríbeme por WhatsApp",
 
     "topics.title": "Temas",
-    "topics.intro":
-      "Lo que escribo y construyo cae en uno de estos siete temas. Cada enlace lleva al archivo correspondiente.",
+    "topics.intro": "Explora mis notas y proyectos por tema.",
 
     "tags.eyebrow": "Tema",
-    "tags.empty": "Aún no hay contenido bajo este tema.",
-    "tags.articles": "Posts",
+    "tags.empty": "Todavía no hay notas ni proyectos sobre este tema.",
+    "tags.articles": "Notas",
     "tags.projects": "Proyectos",
 
     "notFound.title": "Página no encontrada",
-    "notFound.description":
-      "La página que buscas no existe o fue despublicada.",
+    "notFound.description": "No encontré la página que buscas.",
     "notFound.eyebrow": "404",
-    "notFound.heading": "Esta página no está disponible",
+    "notFound.heading": "No encontré esta página",
     "notFound.body":
-      "Puede que el enlace haya cambiado, que el contenido esté en borrador o que nunca haya existido.",
+      "Puede que el enlace haya cambiado. Desde el inicio puedes ver mis proyectos y encontrar mi CV.",
     "notFound.home": "Volver al inicio",
-    "notFound.blog": "Ver el blog",
+    "notFound.blog": "Leer las notas",
 
+    "contact.whatsapp": "O escríbeme por WhatsApp",
     "contact.form.name": "Nombre",
     "contact.form.email": "Email",
     "contact.form.subject": "Asunto",
@@ -124,47 +123,48 @@ export const ui = {
     "lang.notAvailable": "No traducido aún",
 
     "footer.rights": "Todos los derechos reservados.",
-    "footer.cv": "Curriculum",
+    "footer.cv": "CV",
   },
   en: {
     "nav.services": "Services",
-    "nav.blog": "Blog",
+    "nav.blog": "Notes",
     "nav.projects": "Projects",
     "nav.about": "About",
     "nav.contact": "Contact",
 
-    "home.title": "Elías Ablán — Full-stack developer in Caracas",
+    "home.title": "Elías Ablán — Software developer",
     "home.description":
-      "Elías Ablán, full-stack developer in Caracas. I build, ship and run websites, web apps and servers for businesses.",
+      "I’m Elías Ablán, a software developer based in Caracas with 10 years in web development. Find my projects, résumé, and technical notes here.",
 
     "home.hero.eyebrow": "Full-stack developer · systems & infrastructure",
-    "home.hero.head": "Hi, I’m Elías Ablán.",
+    "home.hero.head": "Software developer",
     "home.hero.tail":
-      "I’m a full-stack developer based in Caracas. Here you’ll find web projects I’ve built and notes on the technical decisions behind them.",
-    "home.hero.cta.contact": "Get in touch",
-    "home.hero.cta.projects": "See the projects",
+      "I’m Elías Ablán. I’ve worked in tech for 10 years. I’ve built web applications, integrated business systems, and managed servers and networks.",
+    "home.hero.cta.cv": "View my résumé",
+    "home.hero.cta.projects": "Explore projects",
 
     "home.services.title": "Services",
     "home.services.intro":
       "I work on web development, hosting, infrastructure, and business systems.",
     "home.services.cta": "See all services",
-    "home.about.cta": "More about me",
-    "home.featured.posts.title": "Writing",
-    "home.featured.posts.cta": "See all posts",
-    "home.featured.projects.title": "Selected work",
+    "home.featured.posts.title": "Recent notes",
+    "home.featured.posts.cta": "Read all notes",
+    "home.featured.projects.title": "Featured projects",
     "home.featured.projects.cta": "See all projects",
     "home.contact.title": "Contact",
 
-    "blog.title": "Blog",
-    "blog.intro": "Notes on what I learn, build, and break.",
-    "blog.empty": "No posts published yet.",
-    "blog.back": "← Back to blog",
+    "blog.title": "Notes",
+    "blog.intro":
+      "I write about what I learn from coding, deploying apps, and running servers.",
+    "blog.empty": "I haven’t published any notes in English yet.",
+    "blog.back": "← Back to notes",
     "blog.readingTime": "min read",
     "blog.rss.description":
-      "Notes on web development, projects, and lessons learned.",
+      "Notes by Elías Ablán on web development, deployments, and servers.",
 
     "projects.title": "Projects",
-    "projects.intro": "Projects I have worked on, grouped by kind.",
+    "projects.intro":
+      "I’ve built catalogs teams can update themselves, dashboards for managing listings, and real-time apps. Here’s how I built them.",
     "projects.empty": "No projects published yet.",
     "projects.back": "← Back to projects",
     "projects.repo": "Repository",
@@ -192,27 +192,25 @@ export const ui = {
     "services.closing":
       "Tell me what your business needs so we can define the scope of the work.",
     "services.cta.contact": "Tell me about your project",
-    "services.cta.whatsapp": "Or message me on WhatsApp",
 
     "topics.title": "Topics",
-    "topics.intro":
-      "Everything I write and build lands in one of these seven topics. Each link leads to its archive.",
+    "topics.intro": "Browse my notes and projects by topic.",
 
     "tags.eyebrow": "Topic",
-    "tags.empty": "Nothing under this topic yet.",
-    "tags.articles": "Posts",
+    "tags.empty": "There are no notes or projects on this topic yet.",
+    "tags.articles": "Notes",
     "tags.projects": "Projects",
 
     "notFound.title": "Page not found",
-    "notFound.description":
-      "The page you are looking for does not exist or was unpublished.",
+    "notFound.description": "I couldn’t find the page you’re looking for.",
     "notFound.eyebrow": "404",
-    "notFound.heading": "This page is not available",
+    "notFound.heading": "I couldn’t find this page",
     "notFound.body":
-      "The link may have changed, the content may be in draft, or the page may never have existed.",
+      "The link may have changed. From the homepage, you can browse my projects and find my résumé.",
     "notFound.home": "Back home",
-    "notFound.blog": "Read the blog",
+    "notFound.blog": "Read my notes",
 
+    "contact.whatsapp": "Or message me on WhatsApp",
     "contact.form.name": "Name",
     "contact.form.email": "Email",
     "contact.form.subject": "Subject",
@@ -243,7 +241,7 @@ export const ui = {
     "lang.notAvailable": "Not translated yet",
 
     "footer.rights": "All rights reserved.",
-    "footer.cv": "Resume",
+    "footer.cv": "Résumé",
   },
 } as const satisfies Record<Lang, Record<string, string>>;
 
