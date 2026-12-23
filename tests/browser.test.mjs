@@ -252,8 +252,8 @@ test("missing pages return a localized HTTP 404", async () => {
   const page = await browser.newPage({ baseURL });
   try {
     for (const [lang, heading] of [
-      ["es", /esta página no está disponible/i],
-      ["en", /this page is not available/i],
+      ["es", /^no encontré esta página$/i],
+      ["en", /^i couldn’t find this page$/i],
     ]) {
       assert.equal(
         (await page.goto(`/${lang}/missing-browser-test-page`)).status(),
